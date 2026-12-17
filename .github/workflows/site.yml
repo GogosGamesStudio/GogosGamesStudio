@@ -41,6 +41,8 @@ jobs:
 
       - name: Collect numbers from Roblox
         id: collect
+        timeout-minutes: 8
+        continue-on-error: true
         run: python3 src/tools/collect.py store
 
       - name: Save the numbers
@@ -65,15 +67,20 @@ jobs:
           path: store
           retention-days: 30
 
+      # With no saved numbers yet, nothing is published: the site that is live now stays up.
       - name: Build the pages
+        if: hashFiles('store/games.json') != ''
         run: python3 src/tools/build.py src store site
 
       - uses: actions/configure-pages@v5
+        if: hashFiles('store/games.json') != ''
 
       - uses: actions/upload-pages-artifact@v3
+        if: hashFiles('store/games.json') != ''
         with:
           path: site
 
       - name: Publish
         id: deploy
+        if: hashFiles('store/games.json') != ''
         uses: actions/deploy-pages@v4
