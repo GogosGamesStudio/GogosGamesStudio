@@ -1,0 +1,38 @@
+{
+  "_help": "Settings for the vehicle games tracker. Edit and save on GitHub; the next run uses them.",
+  "minPlayersToAdd": 20,
+  "maxTracked": 300,
+  "dropAfterDaysQuiet": 21,
+  "discoverEveryHours": 6,
+  "order": ["scooter", "motorbike", "bike", "car"],
+  "categories": {
+    "scooter": {
+      "label": "Scooters",
+      "queries": ["scooter", "e scooter", "electric scooter", "kick scooter"],
+      "words": ["scooter", "scooters", "escooter", "e-scooter", "kukirin", "dualtron", "segway", "ninebot"]
+    },
+    "motorbike": {
+      "label": "Motorbikes",
+      "queries": ["dirt bike", "motorcycle", "motocross", "moto", "surron"],
+      "words": ["dirt bike", "dirtbike", "dirt bikes", "motorcycle", "motorcycles", "motorbike", "motorbikes", "moto", "motocross", "mx", "surron", "sur-ron", "sur ron", "talaria", "supermoto", "pit bike", "enduro", "wheelie", "wheelies", "biker", "bikers"]
+    },
+    "bike": {
+      "label": "Bikes",
+      "queries": ["bike", "bmx", "mountain bike", "bicycle", "e-bike"],
+      "words": ["bike", "bikes", "bmx", "bicycle", "bicycles", "cycling", "mtb", "downhill", "e-bike", "ebike"]
+    },
+    "car": {
+      "label": "Cars",
+      "queries": ["car", "driving", "drift", "racing", "car dealership", "truck", "offroad"],
+      "words": ["car", "cars", "driving", "drive", "driver", "drift", "drifting", "racing", "racer", "race", "dealership", "truck", "trucks", "trucking", "offroad", "off-road", "off road", "offroading", "highway", "road trip", "jeep", "bus", "traffic", "tuning", "mudding", "parking", "taxi", "vehicle", "vehicles"]
+    }
+  },
+  "excludeWords": ["clicker"],
+  "include": [
+    { "id": 10634461028, "cat": "scooter" },
+    { "id": 10199327179, "cat": "scooter" },
+    { "id": 10358585896, "cat": "motorbike" }
+  ],
+  "own": [10634461028, 10199327179, 10358585896],
+  "excludeIds": []
+}
