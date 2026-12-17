@@ -70,34 +70,47 @@ def fetch(url):
     return val
 
 
+prefer = {}                         # which address answered last, per host group
+
+
 def get(host, path, tries=3):
-    last = None
-    for n, base in enumerate(HOSTS[host]):
-        for attempt in range(tries):
+    """Asks Roblox, then the backup proxy. "Too many requests" or a server error moves on to the
+    other address at once; the one that answered is tried first for the rest of the run."""
+    bases = HOSTS[host]
+    first = prefer.get(host, 0)
+    order = [(first + i) % len(bases) for i in range(len(bases))]
+    dead, last = set(), None
+    for rnd in range(tries):
+        for n in order:
+            if n in dead:
+                continue
             if time.time() - START > RUN_BUDGET:
                 stats['errors'] += 1
                 raise RuntimeError('%s: time budget used' % host)
+            base = bases[n]
+            site = base.split('//')[1].split('.')[1]
             stats['requests'] += 1
             t0 = time.time()
-            site = base.split('//')[1].split('.')[1]
             try:
                 data = json.loads(fetch(base + path).decode('utf-8'))
                 if n:
                     stats['fallbacks'] += 1
+                prefer[host] = n
                 if time.time() - t0 > 6:
                     note('%s %s took %.0fs' % (site, host, time.time() - t0))
                 return data
             except urllib.error.HTTPError as e:
                 last = 'HTTP %s' % e.code
                 note('%s %s answered %s' % (site, host, e.code))
-                if e.code == 429 or e.code >= 500:
-                    time.sleep(2 + attempt * 3)
-                    continue
-                break
-            except Exception as e:  # network trouble
+                if e.code != 429 and e.code < 500:
+                    dead.add(n)         # this address refuses the request, don't ask it again
+            except Exception as e:      # network trouble
                 last = repr(e)[:120]
                 note('%s %s failed after %.0fs: %s' % (site, host, time.time() - t0, last[:60]))
-                time.sleep(1 + attempt * 2)
+        if len(dead) == len(bases):
+            break
+        if rnd < tries - 1:
+            time.sleep(2 + rnd * 3)
     stats['errors'] += 1
     raise RuntimeError('%s %s: %s' % (host, path[:90], last))
 
