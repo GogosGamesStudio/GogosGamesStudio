@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gogos Games Studios — Drive A Kukirin, Ausom Scooter World, Awesome Bike Life</title>
+<title>Gogos Games Studios: Drive A Kukirin, Ausom Scooter World, Awesome Bike Life</title>
 <meta name="description" content="Gogos Games Studios makes realistic scooter and bike games on Roblox. Live player counts, game stats, update notes and how to reach the team.">
-<meta name="theme-color" content="#06060a">
+<link rel="canonical" href="https://gogosgames.com/">
+<meta name="theme-color" content="#0e1013">
 <meta property="og:title" content="Gogos Games Studios">
 <meta property="og:description" content="Live player counts and updates for Drive A Kukirin, Ausom Scooter World and Awesome Bike Life.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://tr.rbxcdn.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    GOGOS GAMES STUDIOS — night ride
@@ -26,9 +27,9 @@
   --orange:#ff8a3d; --pink:#ff3d8b; --violet:#8b5cff; --blue:#3db8ff; --green:#3cf29b; --red:#ff5b6e;
   --grad:linear-gradient(100deg,#ff8a3d 0%,#ff3d8b 38%,#8b5cff 72%,#3db8ff 100%);
   --grad-soft:linear-gradient(100deg,rgba(255,138,61,.18),rgba(255,61,139,.16),rgba(139,92,255,.16),rgba(61,184,255,.14));
-  --display:'Unbounded','Inter',system-ui,sans-serif;
+  --display:'Inter',system-ui,sans-serif;
   --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
   --r:22px; --r-sm:14px;
   --ease:cubic-bezier(.2,.8,.2,1);
   --spring:cubic-bezier(.34,1.56,.64,1);
@@ -85,7 +86,7 @@ p{ margin:0; }
 .logo{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:14px; letter-spacing:-.01em; white-space:nowrap; }
 .logo-mark{ width:34px; height:34px; border-radius:11px; display:grid; place-items:center; background:var(--grad); color:#0a0610; font-weight:800; font-size:16px; box-shadow:0 0 24px rgba(255,61,139,.45); }
 .nav-links{ display:flex; gap:2px; margin-left:14px; }
-.nav-links a{ padding:8px 14px; border-radius:999px; font-size:14px; font-weight:500; color:var(--text-2); transition:color .2s,background .2s; }
+.nav-links a{ padding:8px 13px; white-space:nowrap; border-radius:999px; font-size:14px; font-weight:500; color:var(--text-2); transition:color .2s,background .2s; }
 .nav-links a:hover{ color:var(--text); background:var(--glass-2); }
 .nav-links a.cur{ color:var(--text); background:var(--glass-3); }
 .nav-right{ margin-left:auto; display:flex; align-items:center; gap:8px; }
@@ -105,7 +106,7 @@ kbd{ font-family:var(--mono); font-size:11px; padding:2px 6px; border-radius:6px
 .live-pill.err{ border-color:rgba(255,91,110,.3); background:rgba(255,91,110,.07); } .live-pill.err .f{ stroke:var(--red); } .live-pill.err b{ background:var(--red); box-shadow:0 0 10px var(--red); }
 .live-pill.flash b{ animation:ping .9s var(--ease); }
 @keyframes ping{ 0%{ box-shadow:0 0 0 0 rgba(60,242,155,.9); } 100%{ box-shadow:0 0 0 12px rgba(60,242,155,0); } }
-@media (max-width:959px){ .nav-links{ display:none; } .kbd-btn .lbl,.kbd-btn kbd{ display:none; } .kbd-btn{ width:40px; padding:0; justify-content:center; } }
+@media (max-width:1099px){ .nav-links{ display:none; } .kbd-btn .lbl,.kbd-btn kbd{ display:none; } .kbd-btn{ width:40px; padding:0; justify-content:center; } }
 @media (max-width:520px){ .logo-txt{ display:none; } .live-pill .lt{ display:none; } .nav{ top:10px; } }
 
 /* ---------- buttons ---------- */
@@ -272,6 +273,8 @@ section.sec{ padding:110px 0 30px; scroll-margin-top:70px; }
 .chart-tip b{ color:var(--text); font-family:var(--mono); }
 .chart-empty{ position:absolute; inset:0; display:grid; place-items:center; color:var(--text-3); font-size:14px; text-align:center; }
 .chart-note{ font-size:12.5px; color:var(--text-3); margin-top:12px; }
+.seg-col{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+@media (max-width:719px){ .seg-col{ align-items:flex-start; } }
 .race{ display:flex; flex-direction:column; gap:20px; margin-top:22px; }
 .race-row{ display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px; align-items:center; cursor:pointer; }
 .race-row img,.race-row .ph{ width:44px; height:44px; border-radius:12px; object-fit:cover; }
@@ -289,6 +292,7 @@ section.sec{ padding:110px 0 30px; scroll-margin-top:70px; }
 .odo .d{ display:inline-block; height:1em; overflow:hidden; }
 .odo .col{ display:flex; flex-direction:column; transition:transform 1.1s var(--ease); }
 .odo .col span,.odo .ch{ height:1em; line-height:1; display:block; }
+.odo .col::before{ content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space:pre; display:block; line-height:1; }
 @media (prefers-reduced-motion:reduce){ .odo .col{ transition:none; } }
 
 /* ---------- updates ---------- */
@@ -442,6 +446,31 @@ footer{ margin-top:110px; border-top:1px solid var(--stroke); position:relative;
 .cmdk-empty{ padding:30px; text-align:center; color:var(--text-3); }
 .cmdk-foot{ display:flex; gap:16px; padding:10px 16px; border-top:1px solid var(--stroke); font-size:12px; color:var(--text-3); }
 
+/* ---------- vehicle games ---------- */
+.veh{ padding:6px; }
+.veh-top{ padding:14px 14px 10px; font-size:14px; color:var(--text-2); border-bottom:1px solid var(--stroke); }
+.veh-top b{ color:var(--text); font-variant-numeric:tabular-nums; }
+.veh-row{ display:grid; grid-template-columns:28px 44px minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:10px 12px; border-radius:14px; transition:background .15s; }
+.veh-row:hover{ background:var(--glass-2); }
+.veh-row.own{ background:linear-gradient(100deg,rgba(255,138,61,.08),transparent 60%); }
+.veh-row .rk{ font-family:var(--mono); font-size:13px; color:var(--text-3); text-align:right; }
+.veh-row img,.veh-row .ph{ width:44px; height:44px; border-radius:12px; object-fit:cover; }
+.veh-row .nm b{ display:block; font-weight:600; font-size:15px; line-height:1.3; overflow-wrap:anywhere; }
+.veh-row .nm small{ color:var(--text-3); font-size:12.5px; overflow-wrap:anywhere; }
+.veh-row .pl{ text-align:right; font-family:var(--mono); font-size:15px; font-variant-numeric:tabular-nums; }
+.veh-row .pl small{ display:block; font-family:var(--font); color:var(--text-3); font-size:11.5px; }
+.vcat{ display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; border:1px solid var(--stroke-2); }
+.vcat::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.vc-scooter{ color:#ffb07a; background:rgba(255,138,61,.1); } .vc-motorbike{ color:#ff8ab8; background:rgba(255,61,139,.1); }
+.vc-bike{ color:#8fd6ff; background:rgba(61,184,255,.1); } .vc-car{ color:#b9a3ff; background:rgba(139,92,255,.12); }
+@media (max-width:640px){ .veh-row{ grid-template-columns:22px 40px minmax(0,1fr) auto; } .veh-row .vcat{ display:none; } .veh-row img,.veh-row .ph{ width:40px; height:40px; } }
+.veh-empty{ padding:36px; text-align:center; color:var(--text-3); }
+.veh-foot{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:16px; }
+.veh-look{ display:flex; gap:10px; flex:1 1 320px; }
+.veh-look input{ flex:1; min-width:0; height:50px; padding:0 18px; border-radius:999px; background:var(--glass); border:1px solid var(--stroke); outline:none; font-size:15px; }
+.veh-look input:focus{ border-color:var(--stroke-2); }
+.veh-look input::placeholder{ color:var(--text-3); }
+
 /* ---------- misc ---------- */
 .notice{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:70; max-width:calc(100% - 32px); padding:12px 18px; border-radius:14px; background:rgba(40,28,8,.92); border:1px solid rgba(255,190,80,.35); color:#ffd38a; font-size:13.5px; box-shadow:0 12px 40px rgba(0,0,0,.5); backdrop-filter:blur(10px); }
 .notice[hidden]{ display:none; }
@@ -451,6 +480,7 @@ footer{ margin-top:110px; border-top:1px solid var(--stroke); position:relative;
 .ph{ display:grid; place-items:center; background:var(--grad-soft); color:var(--text); font-family:var(--display); font-weight:700; font-size:13px; }
 body.locked{ overflow:hidden; }
 </style>
+<link rel="stylesheet" href="/assets/theme.css?v=dev">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -460,12 +490,13 @@ body.locked{ overflow:hidden; }
 <header class="nav" id="nav">
   <div class="wrap">
     <div class="nav-in">
-      <a class="logo" href="#top" aria-label="Gogos Games Studios — top">
+      <a class="logo" href="#top" aria-label="Gogos Games Studios, top">
         <span class="logo-mark" aria-hidden="true">G</span><span class="logo-txt">Gogos Games</span>
       </a>
       <nav class="nav-links" aria-label="Sections">
         <a href="#games" data-nav="games">Games</a>
         <a href="#live" data-nav="live">Live stats</a>
+        <a href="/vehicle-games/">Vehicle games</a>
         <a href="#updates" data-nav="updates">Updates</a>
         <a href="#community" data-nav="community">Community</a>
       </nav>
@@ -491,11 +522,11 @@ body.locked{ overflow:hidden; }
   <canvas id="sparks" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow" data-reveal><span class="pip">LIVE</span>Realistic scooter &amp; bike games on Roblox</span>
-      <h1 id="heroTitle" data-reveal style="--d:.08s"><span class="l">Gogos Games</span><span class="l grad-text">Studios</span></h1>
-      <p class="lede" data-reveal style="--d:.16s">The team behind Drive A Kukirin, Ausom Scooter World and Awesome Bike Life: real suspension, skill-based wheelies and open worlds to ride across. Free on PC, mobile and console.</p>
+      <span class="eyebrow" data-reveal>Roblox game studio</span>
+      <h1 id="heroTitle" data-reveal style="--d:.08s"><span class="l">Gogos Games Studios</span></h1>
+      <p class="lede" data-reveal style="--d:.16s">We make Drive A Kukirin, Ausom Scooter World and Awesome Bike Life. Realistic scooter and bike games, free on PC, phone and console.</p>
       <div class="hero-live" data-reveal style="--d:.24s">
-        <div class="big num" id="heroCcu" aria-live="off">—</div>
+        <div class="big num" id="heroCcu" aria-live="off">-</div>
         <div class="cap"><b>riding right now</b>across all three games</div>
       </div>
       <div class="hero-cta" data-reveal style="--d:.32s">
@@ -514,11 +545,11 @@ body.locked{ overflow:hidden; }
         <div class="stage-frame" id="stageFrame"></div>
         <div class="stage-glare" aria-hidden="true"></div>
         <div class="stage-cap">
-          <div><div class="t" id="stageName">—</div><div class="s" id="stageSub">Loading live data…</div></div>
+          <div><div class="t" id="stageName">-</div><div class="s" id="stageSub">Loading live data</div></div>
           <div class="stage-dots" id="stageDots"></div>
         </div>
-        <div class="float f1"><b id="fVisits">—</b>total visits</div>
-        <div class="float f2"><b id="fRating">—</b>players like it</div>
+        <div class="float f1"><b id="fVisits">-</b>total visits</div>
+        <div class="float f2"><b id="fRating">-</b>players like it</div>
       </div>
     </div>
   </div>
@@ -533,33 +564,33 @@ body.locked{ overflow:hidden; }
     <div class="sec-head">
       <div data-reveal>
         <div class="kicker">The games</div>
-        <h2 id="gamesTitle">Three rides.<br><span class="grad-text">One studio.</span></h2>
+        <h2 id="gamesTitle">Our games</h2>
       </div>
-      <p data-reveal style="--d:.1s">Pick a game to see who's riding it right now, how it's rated and when it was last updated. Every number on this page comes live from Roblox.</p>
+      <p data-reveal style="--d:.1s">Players, rating and last update for each game, live from Roblox.</p>
     </div>
     <div class="show">
       <div class="picker" id="picker" role="tablist" aria-label="Choose a game" data-reveal></div>
       <article class="feature" id="feature" role="tabpanel" data-reveal style="--d:.1s">
         <div class="feature-art" id="featureArt"></div>
         <div class="feature-top">
-          <span class="badge live"><i></i><span id="fLive">— playing</span></span>
+          <span class="badge live"><i></i><span id="fLive">- playing</span></span>
           <div class="thumbs" id="featureThumbs" aria-label="Screenshots"></div>
         </div>
         <div class="feature-body">
-          <h3 id="fName">—</h3>
-          <div class="by" id="fBy">—</div>
+          <h3 id="fName">-</h3>
+          <div class="by" id="fBy">-</div>
           <p class="about" id="fAbout"></p>
           <div class="fstats">
-            <div><div class="k">Playing now</div><div class="v g" id="fsPlaying">—</div></div>
-            <div><div class="k">Visits</div><div class="v" id="fsVisits">—</div></div>
-            <div><div class="k">Favourites</div><div class="v" id="fsFavs">—</div></div>
-            <div><div class="k">Rating</div><div class="v" id="fsRating">—</div></div>
-            <div><div class="k">Max per server</div><div class="v" id="fsMax">—</div></div>
+            <div><div class="k">Playing now</div><div class="v g" id="fsPlaying">-</div></div>
+            <div><div class="k">Visits</div><div class="v" id="fsVisits">-</div></div>
+            <div><div class="k">Favourites</div><div class="v" id="fsFavs">-</div></div>
+            <div><div class="k">Rating</div><div class="v" id="fsRating">-</div></div>
+            <div><div class="k">Max per server</div><div class="v" id="fsMax">-</div></div>
           </div>
           <div class="factions">
             <a class="btn hot sm" id="fPlay" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>Play on Roblox</a>
             <a class="btn sm" id="fMore" href="#">Full details</a>
-            <span class="upd" id="fUpd">—</span>
+            <span class="upd" id="fUpd">-</span>
           </div>
         </div>
       </article>
@@ -573,22 +604,22 @@ body.locked{ overflow:hidden; }
     <div class="sec-head">
       <div data-reveal>
         <div class="kicker">Live stats</div>
-        <h2 id="liveTitle">Updated every<br><span class="grad-text">10 seconds.</span></h2>
+        <h2 id="liveTitle">Live stats</h2>
       </div>
-      <p data-reveal style="--d:.1s">Player counts, visits and community size, pulled straight from Roblox and Discord while you watch.</p>
+      <p data-reveal style="--d:.1s">Players, visits and community size. Refreshed every 10 seconds.</p>
     </div>
     <div class="bento">
       <div class="glass spot tile b-chart" data-reveal>
         <div class="chart-head">
           <div>
             <div class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6"/></svg>Players right now</div>
-            <div class="v num" id="tPlaying">—</div>
+            <div class="v num" id="tPlaying">-</div>
             <div class="s" id="tPlayingSub">&nbsp;</div>
           </div>
-          <div class="seg" id="series" role="group" aria-label="Chart series"></div>
+          <div class="seg-col"><div class="seg" id="series" role="group" aria-label="Chart series"></div><div class="seg" id="ranges" role="group" aria-label="Time range"><button type="button" data-hrange="24h" aria-pressed="true">24 hours</button><button type="button" data-hrange="7d" aria-pressed="false">7 days</button><button type="button" data-hrange="30d" aria-pressed="false">30 days</button></div></div>
         </div>
         <div class="chart" id="mainChart"></div>
-        <p class="chart-note" id="chartNote">Recorded in your browser every 10 seconds while this page is open (kept for 24 hours).</p>
+        <p class="chart-note" id="chartNote">Saved every 10 minutes. The newest part updates live.</p>
       </div>
       <div class="glass spot tile b-race" data-reveal style="--d:.08s">
         <div class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13v-3"/></svg>Who's riding where</div>
@@ -596,20 +627,38 @@ body.locked{ overflow:hidden; }
       </div>
       <div class="glass spot tile b-stat" data-reveal>
         <div class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg>Total visits</div>
-        <div class="v" id="tVisits">—</div><div class="s" id="tVisitsSub">All three games</div>
+        <div class="v" id="tVisits">-</div><div class="s" id="tVisitsSub">All three games</div>
       </div>
       <div class="glass spot tile b-stat" data-reveal style="--d:.06s">
         <div class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3 4.3 13.3l.8-4.1L2 6.3l4.2-.5z" stroke-linejoin="round"/></svg>Favourites</div>
-        <div class="v" id="tFavs">—</div><div class="s">Players who saved a game</div>
+        <div class="v" id="tFavs">-</div><div class="s">Players who saved a game</div>
       </div>
       <div class="glass spot tile b-stat" data-reveal style="--d:.12s">
         <div class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><path d="M1.5 13.5c.6-2.4 2.3-3.6 4.5-3.6s3.9 1.2 4.5 3.6M11 3.5a2.5 2.5 0 0 1 0 5M12.5 10.2c1 .5 1.7 1.6 2 3.3"/></svg>Roblox group</div>
-        <div class="v" id="tGroup">—</div><div class="s">Group members</div>
+        <div class="v" id="tGroup">-</div><div class="s">Group members</div>
       </div>
       <div class="glass spot tile b-stat" data-reveal style="--d:.18s">
         <div class="k"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3.5h10v7H7l-3 2.5v-2.5H3z" stroke-linejoin="round"/></svg>Discord</div>
-        <div class="v" id="tDiscord">—</div><div class="s" id="tDiscordSub">Members</div>
+        <div class="v" id="tDiscord">-</div><div class="s" id="tDiscordSub">Members</div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VEHICLE GAMES ================= -->
+<section class="sec" id="vehicles" aria-labelledby="vehTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div data-reveal>
+        <div class="kicker">All vehicle games</div>
+        <h2 id="vehTitle">Vehicle games on Roblox</h2>
+      </div>
+      <p data-reveal style="--d:.1s">Scooter, bike, motorbike and car games from every creator, ranked by players right now.</p>
+    </div>
+    <div class="glass veh" id="vehList" data-reveal><div class="veh-empty">Loading the list</div></div>
+    <div class="veh-foot" data-reveal>
+      <a class="btn hot" href="/vehicle-games/">See all vehicle games</a>
+      <form class="veh-look" action="/lookup/" method="get"><input name="q" type="text" placeholder="Look up any Roblox game" autocomplete="off" aria-label="Roblox game link, ID or name" required><button class="btn" type="submit">Look up</button></form>
     </div>
   </div>
 </section>
@@ -620,9 +669,9 @@ body.locked{ overflow:hidden; }
     <div class="sec-head">
       <div data-reveal>
         <div class="kicker">Updates</div>
-        <h2 id="updTitle">What's new<br><span class="grad-text">in each game.</span></h2>
+        <h2 id="updTitle">Updates</h2>
       </div>
-      <p data-reveal style="--d:.1s">The latest patch notes, plus the last time each game was published. Big updates are announced in the Discord first.</p>
+      <p data-reveal style="--d:.1s">Latest patch notes for each game. Big updates go to the Discord first.</p>
     </div>
     <div class="updates" id="updList"></div>
   </div>
@@ -634,9 +683,9 @@ body.locked{ overflow:hidden; }
     <div class="sec-head">
       <div data-reveal>
         <div class="kicker">Community &amp; contact</div>
-        <h2 id="commTitle">Come ride<br><span class="grad-text">with us.</span></h2>
+        <h2 id="commTitle">Community</h2>
       </div>
-      <p data-reveal style="--d:.1s">The Discord is where everything happens first: announcements, bug reports, testing and staff applications.</p>
+      <p data-reveal style="--d:.1s">Announcements, bug reports, testing and staff applications happen in the Discord.</p>
     </div>
 
     <div class="comm">
@@ -647,8 +696,8 @@ body.locked{ overflow:hidden; }
           <h3 id="dcName">Gogos Games</h3>
           <p class="sub" id="dcDesc">Official server of Gogos Games Studios</p>
           <div class="dc-counts">
-            <div><i style="background:var(--green);box-shadow:0 0 8px var(--green)"></i><b id="dcOnline">—</b> online</div>
-            <div><i style="background:var(--text-3)"></i><b id="dcMembers">—</b> members</div>
+            <div><i style="background:var(--green);box-shadow:0 0 8px var(--green)"></i><b id="dcOnline">-</b> online</div>
+            <div><i style="background:var(--text-3)"></i><b id="dcMembers">-</b> members</div>
           </div>
           <div class="dc-uses">
             <div><b>Announcements</b>Updates the moment they ship</div>
@@ -672,7 +721,7 @@ body.locked{ overflow:hidden; }
           <div class="links">
             <a href="https://www.roblox.com/users/2497575879/profile" target="_blank" rel="noopener" id="ownerRoblox"><span>Roblox</span><b>@Gogosprokill1 ↗</b></a>
             <a href="https://discord.com/users/1004679352455266354" target="_blank" rel="noopener"><span>Discord</span><b>@pepes_junior ↗</b></a>
-            <a href="mailto:georgepepes123@gmail.com"><span>Email</span><b>georgepepes123@gmail.com</b></a>
+            <a data-mail href="/#community"><span>Email</span><b data-mail-text>Shown when the page loads</b></a>
           </div>
           <p class="note">Business, partnerships and urgent issues only. Please don't DM for roles, Robux or items (rules 9–11).</p>
         </div>
@@ -682,8 +731,8 @@ body.locked{ overflow:hidden; }
             <div><h3 id="grpName">Gogos Games Studios</h3><div class="role">Roblox community</div></div>
           </div>
           <div class="links">
-            <div><span>Members</span><b class="num" id="grpMembers">—</b></div>
-            <div><span>Owner</span><b id="grpOwner">—</b></div>
+            <div><span>Members</span><b class="num" id="grpMembers">-</b></div>
+            <div><span>Owner</span><b id="grpOwner">-</b></div>
           </div>
           <a class="btn hot sm" href="https://www.roblox.com/communities/131765466/Gogos-Games-Studios" target="_blank" rel="noopener">Join the group</a>
         </div>
@@ -694,7 +743,7 @@ body.locked{ overflow:hidden; }
       <div class="glass spot" data-reveal><div class="q">Found a bug?</div><div class="a">Post it in the Discord with a clip or screenshot.</div></div>
       <div class="glass spot" data-reveal style="--d:.06s"><div class="q">Want to test or join staff?</div><div class="a">Use the Discord application system. Don't DM for roles.</div></div>
       <div class="glass spot" data-reveal style="--d:.12s"><div class="q">Problem with a player?</div><div class="a">Report them in-game on Roblox, then tell staff in Discord.</div></div>
-      <div class="glass spot" data-reveal style="--d:.18s"><div class="q">Business enquiry?</div><div class="a">Email <a href="mailto:georgepepes123@gmail.com">georgepepes123@gmail.com</a></div></div>
+      <div class="glass spot" data-reveal style="--d:.18s"><div class="q">Business enquiry?</div><div class="a">Email <a data-mail href="/#community" data-mail-text>us</a></div></div>
     </div>
 
     <details class="glass rules" data-reveal>
@@ -712,11 +761,12 @@ body.locked{ overflow:hidden; }
 <footer>
   <div class="foot-word" aria-hidden="true">GOGOS GAMES</div>
   <div class="wrap foot-in">
-    <span>© <span id="year">2026</span> Gogos Games Studios · Athens, Greece · Not affiliated with Roblox Corporation</span>
+    <span>© <span id="year">2026</span> Gogos Games Studios, Athens, Greece. Not affiliated with Roblox Corporation.</span>
     <nav aria-label="Elsewhere">
       <a data-discord href="https://discord.gg/gogosgames" target="_blank" rel="noopener">Discord</a>
+      <a href="/vehicle-games/">Vehicle games</a>
       <a href="https://www.roblox.com/communities/131765466/Gogos-Games-Studios" target="_blank" rel="noopener">Roblox group</a>
-      <a href="mailto:georgepepes123@gmail.com">Email</a>
+      <a data-mail href="/#community">Email</a>
     </nav>
   </div>
 </footer>
@@ -732,7 +782,7 @@ body.locked{ overflow:hidden; }
     </div>
     <div class="m-head">
       <span id="mIcon"></span>
-      <div class="grow"><h2 id="mTitle">—</h2><div class="by" id="mBy">—</div></div>
+      <div class="grow"><h2 id="mTitle">-</h2><div class="by" id="mBy">-</div></div>
       <div class="m-actions">
         <a class="btn hot sm" id="mPlay" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>Play</a>
         <button class="btn sm" type="button" id="mShare">Copy link</button>
@@ -748,7 +798,7 @@ body.locked{ overflow:hidden; }
   <div class="cmdk-panel">
     <div class="cmdk-in">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4" stroke-linecap="round"/></svg>
-      <input id="cmdkInput" type="text" placeholder="Search games, sections, links…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdkList">
+      <input id="cmdkInput" type="text" placeholder="Search games, sections and links" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdkList">
       <kbd>Esc</kbd>
     </div>
     <div class="cmdk-list" id="cmdkList" role="listbox"></div>
@@ -757,7 +807,7 @@ body.locked{ overflow:hidden; }
 </div>
 
 <div class="notice" id="notice" role="status" hidden></div>
-<div class="toast" id="toast" role="status" aria-live="polite"><i>✓</i><span id="toastText"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span id="toastText"></span></div>
 
 <script>
 (() => {
@@ -769,7 +819,7 @@ body.locked{ overflow:hidden; }
 const CONFIG = {
   groupId: 131765466,
   discordInvite: 'gogosgames',
-  email: 'georgepepes123@gmail.com',
+  email: ['georgepepes123', 'gmail.com'].join('@'),
 
   /* The studio's public games, in display order. */
   games: [
@@ -847,16 +897,16 @@ const CFG = Object.fromEntries(CONFIG.games.map(g => [String(g.universeId), g]))
 
 /* ---------- formatting ---------- */
 const nf = new Intl.NumberFormat('en-US');
-const fmt = (n) => Number.isFinite(+n) ? nf.format(Math.round(+n)) : '—';
+const fmt = (n) => Number.isFinite(+n) ? nf.format(Math.round(+n)) : '-';
 const compact = (n) => {
-  if(!Number.isFinite(+n)) return '—';
+  if(!Number.isFinite(+n)) return '-';
   const a = Math.abs(n), f = (v, u) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '') + u;
   return a >= 1e9 ? f(n / 1e9, 'B') : a >= 1e6 ? f(n / 1e6, 'M') : a >= 1e4 ? f(n / 1e3, 'K') : nf.format(Math.round(n));
 };
-const pct = (v) => Number.isFinite(v) ? Math.round(v * 100) + '%' : '—';
+const pct = (v) => Number.isFinite(v) ? Math.round(v * 100) + '%' : '-';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 function ago(iso){
-  const t = new Date(iso).getTime(); if(!t) return '—';
+  const t = new Date(iso).getTime(); if(!t) return '-';
   const s = Math.round((Date.now() - t) / 1000);
   if(s < 45) return 'just now';
   const m = Math.round(s / 60); if(m < 60) return m + ' min ago';
@@ -865,10 +915,10 @@ function ago(iso){
   const mo = Math.round(d / 30.4); if(mo < 12) return mo + (mo === 1 ? ' month ago' : ' months ago');
   const y = Math.round(d / 365); return y + (y === 1 ? ' year ago' : ' years ago');
 }
-const day = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); };
+const day = (iso) => { const d = new Date(iso); return isNaN(d) ? '-' : d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); };
 const clock = (d) => d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
 const nameOf = (g) => (CFG[g.id] && CFG[g.id].name) || String(g.name || '').replace(/^([\[(][^\])]{1,24}[\])]\s*)+/, '');
-const tagsOf = (g) => { const t = []; let s = String(g.name || ''), m; while((m = s.match(/^[\[(]([^\])]{1,24})[\])]\s*/))){ t.push(m[1]); s = s.slice(m[0].length); } return t; };
+const tagsOf = (g) => { const t = []; let s = String(g.name || ''), m; while((m = s.match(/^[\[(]([^\])]{1,24})[\])]\s*/))){ t.push(m[1]); s = s.slice(m[0].length); } return t.map(x => x.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/gu, '').trim()).filter(x => /[\p{L}\p{N}]/u.test(x)); };
 const ratio = (g) => (g.up + g.down) > 0 ? g.up / (g.up + g.down) : NaN;
 const playUrl = (g) => 'https://www.roblox.com/games/' + (g.rootPlaceId || (CFG[g.id] || {}).placeId);
 const initials = (s) => (String(s).replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('') || '?').toUpperCase();
@@ -903,7 +953,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const state = {
   games: new Map(IDS.map(id => [id, { id, up:(SNAPSHOT.games[id] || {}).up ?? NaN, down:(SNAPSHOT.games[id] || {}).down ?? NaN, shots:[] }])),
   group:null, discord:null, lastOk:null, mode:'connecting', failures:0, nextAt:Date.now() + POLL_MS,
-  prev:new Map(), delta:new Map(), history:loadHistory(), sel:IDS[0]
+  prev:new Map(), delta:new Map(), history:loadHistory(), sel:IDS[0], server:{}, board:null
 };
 const G = (id) => state.games.get(String(id));
 const loaded = () => IDS.map(G).filter(g => g.playing != null);
@@ -984,11 +1034,31 @@ async function tick(){
     renderLive();
   }
 }
+/* Numbers our server saved (about every 10 minutes), used before the old snapshot. */
+function savedSnapshot(){
+  const b = state.board; if(!b || !Array.isArray(b.games) || !b.at) return null;
+  const games = {};
+  for(const g of b.games){
+    if(!IDS.includes(String(g.id)) || !Number.isFinite(g.p)) continue;
+    games[g.id] = { name:g.n, creator:g.c, rootPlaceId:g.pl, playing:g.p, visits:g.v, favoritedCount:g.f, maxPlayers:g.m, created:g.cr, updated:g.u, up:g.up, down:g.dn };
+  }
+  return Object.keys(games).length ? { at:new Date(b.at * 1000).toISOString(), games } : null;
+}
 function useSnapshot(){
-  if(state.mode === 'snapshot') return;
-  for(const [id, s] of Object.entries(SNAPSHOT.games)){ const g = G(id); if(g.playing == null) Object.assign(g, s); if(!Number.isFinite(g.up)){ g.up = s.up; g.down = s.down; } }
-  state.mode = 'snapshot';
-  const n = $('notice'); n.textContent = 'Roblox can’t be reached right now. Showing saved figures from ' + day(SNAPSHOT.at) + ' while we keep retrying.'; n.hidden = false;
+  const saved = savedSnapshot(), kind = saved ? 'saved' : 'old';
+  if(state.mode === 'snapshot' && (state.snapKind === kind || state.snapKind === 'saved')) return;
+  const snap = saved || SNAPSHOT;
+  for(const [id, s] of Object.entries(snap.games)){
+    const g = G(id);
+    if(g.playing == null || state.snapKind === 'old') Object.assign(g, s);
+    if(!Number.isFinite(g.up)){ g.up = s.up; g.down = s.down; }
+  }
+  state.mode = 'snapshot'; state.snapKind = kind;
+  const n = $('notice');
+  n.textContent = saved
+    ? 'Roblox can’t be reached from your browser right now. Showing the numbers we saved ' + ago(snap.at) + ' while we keep retrying.'
+    : 'Roblox can’t be reached right now. Showing saved figures from ' + day(SNAPSHOT.at) + ' while we keep retrying.';
+  n.hidden = false;
   renderAll();
 }
 
@@ -1000,14 +1070,16 @@ function odo(el, text){
   const prev = el.dataset.v; el.dataset.v = text;
   el.setAttribute('aria-label', text);
   if(calm || !/\d/.test(text)){ el.textContent = text; return; }
+  let sr = el.querySelector('.sr');
   let wrap = el.querySelector('.odo');
   if(!wrap || !prev || prev.length !== text.length || prev.replace(/\d/g, '0') !== text.replace(/\d/g, '0')){
-    el.innerHTML = '<span class="odo" aria-hidden="true">' + [...text].map(ch => /\d/.test(ch)
-      ? '<span class="d"><span class="col" style="transform:translateY(0)">' + '0123456789'.split('').map(x => '<span>' + x + '</span>').join('') + '</span></span>'
+    el.innerHTML = '<span class="sr"></span><span class="odo" aria-hidden="true">' + [...text].map(ch => /\d/.test(ch)
+      ? '<span class="d"><span class="col" style="transform:translateY(0)"></span></span>'
       : '<span class="ch">' + esc(ch) + '</span>').join('') + '</span>';
-    wrap = el.querySelector('.odo');
+    wrap = el.querySelector('.odo'); sr = el.querySelector('.sr');
     void wrap.offsetWidth;
   }
+  if(sr) sr.textContent = text;
   const cols = wrap.querySelectorAll('.col'); let i = 0;
   for(const ch of text){ if(/\d/.test(ch)){ cols[i].style.transform = 'translateY(' + (-+ch) + 'em)'; i++; } }
 }
@@ -1023,7 +1095,7 @@ function renderLive(){
   else if(state.mode === 'live'){
     const left = Math.max(0, (state.nextAt - Date.now()) / 1000);
     frac = Math.min(1, left / (POLL_MS / 1000));
-    html = '<span class="lt">Live · </span>' + Math.ceil(left) + 's';
+    html = 'Live';
     b.title = 'Updated ' + clock(state.lastOk) + '. Click to refresh now.';
   }else if(state.mode === 'stale'){ b.classList.add('warn'); html = 'Retrying'; }
   else if(state.mode === 'snapshot'){ b.classList.add('err'); html = 'Offline'; }
@@ -1035,7 +1107,7 @@ function renderLive(){
 function renderHero(){
   const t = totals();
   odo($('heroCcu'), fmt(t.playing));
-  document.title = (state.mode === 'live' ? fmt(t.playing) + ' riding · ' : '') + 'Gogos Games Studios';
+  document.title = (state.mode === 'live' ? fmt(t.playing) + ' riding | ' : '') + 'Gogos Games Studios';
   $('heroSplit').innerHTML = IDS.map(G).map(g => `<button class="chip" type="button" data-open="${g.id}">${iconTag(g, '', 24)}<span>${esc(nameOf(g))}</span><b>${fmt(g.playing)}</b></button>`).join('');
   const top = loaded().sort((a, b) => b.playing - a.playing)[0];
   if(top){ $('heroPlay').href = playUrl(top); $('heroPlay').lastChild.textContent = 'Play ' + nameOf(top); }
@@ -1074,14 +1146,14 @@ let featShot = 0, featTimer = null;
 function renderFeature(resetArt){
   const g = G(state.sel); if(!g) return;
   setText($('fName'), nameOf(g));
-  $('fBy').innerHTML = `by ${esc(g.creator || 'Gogos Games Studios')}${tagsOf(g).length ? ' · ' + tagsOf(g).map(esc).join(' · ') : ''}`;
+  $('fBy').innerHTML = `by ${esc(g.creator || 'Gogos Games Studios')}${tagsOf(g).map(t => '<span class="mi">' + esc(t) + '</span>').join('')}`;
   setText($('fAbout'), (CFG[g.id] || {}).about || '');
   odo($('fsPlaying'), fmt(g.playing));
   setText($('fLive'), fmt(g.playing) + ' playing now');
   setText($('fsVisits'), compact(g.visits)); $('fsVisits').title = fmt(g.visits);
   setText($('fsFavs'), compact(g.favoritedCount)); $('fsFavs').title = fmt(g.favoritedCount);
   setText($('fsRating'), pct(ratio(g)));
-  setText($('fsMax'), g.maxPlayers || '—');
+  setText($('fsMax'), g.maxPlayers || '-');
   $('fPlay').href = playUrl(g);
   $('fMore').href = '#game/' + g.id;
   setText($('fUpd'), g.updated ? 'Updated ' + ago(g.updated) : '');
@@ -1115,7 +1187,7 @@ function renderBento(){
   const t = totals();
   odo($('tPlaying'), fmt(t.playing));
   const d = [...state.delta.values()].reduce((a, b) => a + b, 0);
-  $('tPlayingSub').innerHTML = state.lastOk ? `Updated ${clock(state.lastOk)}${d ? ' · ' + deltaHtml(d) + ' <span style="color:var(--text-3)">in 10s</span>' : ''}` : '&nbsp;';
+  $('tPlayingSub').innerHTML = state.lastOk ? `Updated ${clock(state.lastOk)}${d ? '<span class="mi">' + deltaHtml(d) + ' in 10s</span>' : ''}` : '&nbsp;';
   odo($('tVisits'), fmt(t.visits));
   odo($('tFavs'), fmt(t.favs));
   const max = Math.max(1, ...loaded().map(g => g.playing)), total = t.playing || 1;
@@ -1125,7 +1197,7 @@ function renderBento(){
       <div style="min-width:0">
         <div class="top"><span>${esc(nameOf(g))}</span><b>${fmt(g.playing)}</b></div>
         <div class="track"><i style="width:${((g.playing || 0) / max * 100).toFixed(1)}%"></i></div>
-        <div style="font-size:12px;color:var(--text-3);margin-top:6px">${Math.round((g.playing || 0) / total * 100)}% of players · ${g.maxPlayers ? '≥ ' + fmt(Math.ceil((g.playing || 0) / g.maxPlayers)) + ' servers' : ''}</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:6px">${Math.round((g.playing || 0) / total * 100)}% of players${g.maxPlayers ? ', at least ' + fmt(Math.ceil((g.playing || 0) / g.maxPlayers)) + ' servers' : ''}</div>
       </div>
     </div>`).join('');
   const r = $('race');
@@ -1137,7 +1209,9 @@ function renderBento(){
   const segHtml = `<button type="button" data-series="total" aria-pressed="${series === 'total'}">All</button>` + IDS.map(id => `<button type="button" data-series="${id}" aria-pressed="${series === id}">${esc(CFG[id].short || nameOf(G(id)))}</button>`).join('');
   const sg = $('series'); if(sg.innerHTML !== segHtml) sg.innerHTML = segHtml;
   drawChart($('mainChart'), series);
-  if(state.history.length) setText($('chartNote'), 'Recorded in your browser since ' + new Date(state.history[0].t).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ', every 10 seconds while the page is open (kept for 24 hours).');
+  setText($('chartNote'), Object.keys(state.server).length
+    ? (hrange === '24h' ? 'Saved every 10 minutes. The newest part updates live.' : hrange === '30d' ? 'Average players per hour, saved about every 10 minutes.' : 'Saved about every 10 minutes.')
+    : (state.history.length ? 'Recorded in your browser since ' + new Date(state.history[0].t).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ', every 10 seconds while the page is open.' : ''));
 }
 
 function renderMeta(){
@@ -1172,10 +1246,10 @@ function renderUpdates(){
     const u = notes[0];
     const shot = g.shots[1] || g.shots[0];
     return `<article class="glass spot upd-card" data-reveal>
-      <div class="upd-art">${shot ? `<img src="${esc(shot)}" alt="" loading="lazy">` : ''}<span class="badge">${g.updated ? 'Published ' + ago(g.updated) : '—'}</span></div>
+      <div class="upd-art">${shot ? `<img src="${esc(shot)}" alt="" loading="lazy">` : ''}<span class="badge">${g.updated ? 'Published ' + ago(g.updated) : '-'}</span></div>
       <div class="upd-body">
         <h3>${esc(nameOf(g))}</h3>
-        <div class="when">${u ? esc(u.title) + ' · ' + (u.date ? day(u.date) : 'live now') : 'Last published ' + day(g.updated)}</div>
+        <div class="when">${u ? esc(u.title) + ', ' + (u.date ? day(u.date) : 'live now') : 'Last published ' + day(g.updated)}</div>
         ${u ? `<ul>${u.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="empty">No patch notes posted here yet. Check the Discord for the latest.</p>`}
         <div class="foot"><a class="btn xs" href="#game/${g.id}">Details</a><a class="btn xs" href="${playUrl(g)}" target="_blank" rel="noopener">Play ↗</a></div>
       </div>
@@ -1186,11 +1260,31 @@ function renderUpdates(){
 }
 
 /* --- chart --- */
+let hrange = '24h';
+const HR = { '24h':{ span:864e5, gap:75 * 6e4 }, '7d':{ span:7 * 864e5, gap:75 * 6e4 }, '30d':{ span:30 * 864e5, gap:5 * 36e5 } };
+/* saved history (about every 10 minutes) for one game or all three added up */
+function serverPts(key){
+  const ids = key === 'total' ? IDS : [key], m = new Map(), cut = Date.now() - HR[hrange].span;
+  for(const id of ids){
+    const h = state.server[id]; if(!h) return [];
+    const rows = hrange === '30d' ? (h.h || []).map(b => [b[0] * 36e5, b[1]]) : (h.r || []).map(p => [p[0] * 1000, p[1]]);
+    for(const [t, v] of rows) if(t >= cut) m.set(t, (m.get(t) || 0) + v);
+  }
+  return [...m].sort((a, b) => a[0] - b[0]).map(([t, v]) => ({ t, v }));
+}
+function chartPts(key){
+  const live = state.history.map(p => ({ t:p.t, v:key === 'total' ? p.total : p.g[key] })).filter(p => Number.isFinite(p.v));
+  const sv = serverPts(key);
+  if(!sv.length) return hrange === '24h' ? live : [];
+  if(hrange !== '24h') return sv;
+  const last = sv[sv.length - 1].t;
+  return sv.concat(live.filter(p => p.t > last));
+}
 function drawChart(host, key){
   if(!host) return;
-  const pts = state.history.map(p => ({ t:p.t, v:key === 'total' ? p.total : p.g[key] })).filter(p => Number.isFinite(p.v));
+  const pts = chartPts(key);
   const W = host.clientWidth || 600, H = host.clientHeight || 240;
-  if(pts.length < 2){ host.innerHTML = '<div class="chart-empty">Collecting live data. The line starts drawing after the next update.</div>'; return; }
+  if(pts.length < 2){ host.innerHTML = '<div class="chart-empty">' + (hrange === '24h' ? 'Collecting live data. The line starts drawing after the next update.' : 'Loading the saved history') + '</div>'; return; }
   const L = 52, R = 10, T = 12, B = 26, t0 = pts[0].t, t1 = pts[pts.length - 1].t;
   let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
   const pad = Math.max(1, (hi - lo) * .2); lo = Math.max(0, lo - pad); hi += pad;
@@ -1198,15 +1292,15 @@ function drawChart(host, key){
   const x = t => L + (W - L - R) * ((t - t0) / Math.max(1, t1 - t0)), y = v => T + (H - T - B) * (1 - (v - lo) / Math.max(1, hi - lo));
   let d = '', area = '', seg = [];
   const flush = () => { if(seg.length){ const s = seg.map(p => x(p.t).toFixed(1) + ',' + y(p.v).toFixed(1)).join('L'); d += 'M' + s; area += `M${x(seg[0].t).toFixed(1)},${H - B}L${s}L${x(seg[seg.length - 1].t).toFixed(1)},${H - B}Z`; } seg = []; };
-  pts.forEach((p, i) => { if(i && p.t - pts[i - 1].t > 300000) flush(); seg.push(p); }); flush();
+  pts.forEach((p, i) => { if(i && p.t - pts[i - 1].t > HR[hrange].gap) flush(); seg.push(p); }); flush();
   let grid = '';
   for(let i = 0; i <= 4; i++){ const v = lo + (hi - lo) * i / 4; grid += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="ax" x="${L - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${compact(Math.round(v))}</text>`; }
-  const tf = (t) => new Date(t).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  const long = t1 - t0 > 36 * 36e5;
+  const tf = (t) => long ? new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : new Date(t).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
   const xl = [t0, (t0 + t1) / 2, t1].map((t, i) => `<text class="ax" x="${x(t).toFixed(1)}" y="${H - 6}" text-anchor="${['start','middle','end'][i]}">${tf(t)}</text>`).join('');
   const last = pts[pts.length - 1], uid = host.id;
   host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Players over time, now ${fmt(last.v)}">
-    <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".45" stop-color="#ff3d8b"/><stop offset="1" stop-color="#8b5cff"/></linearGradient>
-    <linearGradient id="af-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff3d8b" stop-opacity=".28"/><stop offset="1" stop-color="#8b5cff" stop-opacity="0"/></linearGradient></defs>
+    <defs><linearGradient id="af-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d4a53c" stop-opacity=".16"/><stop offset="1" stop-color="#d4a53c" stop-opacity="0"/></linearGradient></defs>
     ${grid}${xl}<path d="${area}" fill="url(#af-${uid})"/><path class="line" d="${d}"/>
     <circle class="head" r="4.5" cx="${x(last.t).toFixed(1)}" cy="${y(last.v).toFixed(1)}"/>
     <line class="cur" y1="${T}" y2="${H - B}" x1="-10" x2="-10" visibility="hidden"/><circle class="pt" r="5" cx="-10" cy="-10" visibility="hidden"/>
@@ -1218,7 +1312,7 @@ function drawChart(host, key){
     const cx = x(best.t), cy = y(best.v);
     cur.setAttribute('x1', cx); cur.setAttribute('x2', cx); cur.setAttribute('visibility', 'visible');
     dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('visibility', 'visible');
-    tip.innerHTML = `<b>${fmt(best.v)}</b> riding · ${clock(new Date(best.t))}`;
+    tip.innerHTML = `<b>${fmt(best.v)}</b> riding, ${long ? new Date(best.t).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : clock(new Date(best.t))}`;
     tip.style.left = (cx / W * r.width) + 'px'; tip.style.top = (cy / H * r.height) + 'px'; tip.style.opacity = 1;
   };
   svg.addEventListener('pointermove', e => show(e.clientX));
@@ -1257,7 +1351,7 @@ function goSlide(i){
 function updateStageCaption(){
   const s = slides[slideAt]; const g = G(s ? s.id : IDS[0]);
   setText($('stageName'), nameOf(g));
-  setText($('stageSub'), g.playing != null ? fmt(g.playing) + ' riding now · ' + compact(g.visits) + ' visits' : 'Loading live data…');
+  setText($('stageSub'), g.playing != null ? fmt(g.playing) + ' riding now, ' + compact(g.visits) + ' visits' : 'Loading live data');
 }
 
 /* --- modal --- */
@@ -1289,7 +1383,7 @@ function renderModal(fresh){
   }
   $('mIcon').innerHTML = iconTag(g, 'ic', 92);
   setText($('mTitle'), nameOf(g));
-  $('mBy').innerHTML = `by ${esc(g.creator || '')}${tagsOf(g).length ? ' · ' + tagsOf(g).map(esc).join(' · ') : ''}`;
+  $('mBy').innerHTML = `by ${esc(g.creator || '')}${tagsOf(g).map(t => '<span class="mi">' + esc(t) + '</span>').join('')}`;
   $('mPlay').href = playUrl(g);
   const notes = CONFIG.updates.filter(u => String(u.game) === g.id), ctl = CONFIG.controls[g.id];
   const body = $('mBody'), descOpen = !!body.querySelector('.desc.full'), hasHist = state.history.some(p => p.g && Number.isFinite(p.g[g.id]));
@@ -1304,19 +1398,19 @@ function renderModal(fresh){
       <div class="m-sec"><h4>Players over time</h4>${hasHist ? '<div class="chart" id="mChart"></div>' : '<p style="color:var(--text-3);font-size:14px">Collecting data, back in a few seconds.</p>'}</div>
       <div class="m-sec"><h4>Facts</h4><div class="facts">
         <div><span>Released</span><b>${day(g.created)}</b></div>
-        <div><span>Last published</span><b>${g.updated ? ago(g.updated) : '—'}</b></div>
-        <div><span>Server size</span><b>${g.maxPlayers ? g.maxPlayers + ' players' : '—'}</b></div>
-        <div><span>Servers running (min.)</span><b>${g.maxPlayers ? fmt(Math.ceil((g.playing || 0) / g.maxPlayers)) : '—'}</b></div>
-        ${Number.isFinite(r) ? `<div><span>Votes</span><b>${fmt(g.up)} 👍 · ${fmt(g.down)} 👎</b></div>` : ''}
+        <div><span>Last published</span><b>${g.updated ? ago(g.updated) : '-'}</b></div>
+        <div><span>Server size</span><b>${g.maxPlayers ? g.maxPlayers + ' players' : '-'}</b></div>
+        <div><span>Servers running (min.)</span><b>${g.maxPlayers ? fmt(Math.ceil((g.playing || 0) / g.maxPlayers)) : '-'}</b></div>
+        ${Number.isFinite(r) ? `<div><span>Votes</span><b>${fmt(g.up)} up, ${fmt(g.down)} down</b></div>` : ''}
         ${g.created ? `<div><span>Average visits / day</span><b>${compact(g.visits / Math.max(1, (Date.now() - new Date(g.created)) / 864e5))}</b></div>` : ''}
       </div></div>
     </div>
     ${notes.length || ctl ? `<div class="m-two">
-      ${notes.length ? `<div class="m-sec"><h4>Latest update · ${esc(notes[0].title)}</h4><ul style="margin:0;padding-left:18px;color:var(--text-2);display:grid;gap:6px">${notes[0].notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : '<div></div>'}
+      ${notes.length ? `<div class="m-sec"><h4>Latest update: ${esc(notes[0].title)}</h4><ul style="margin:0;padding-left:18px;color:var(--text-2);display:grid;gap:6px">${notes[0].notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : '<div></div>'}
       ${ctl ? `<div class="m-sec"><h4>PC controls</h4><div class="keys">${ctl.map(([k, v]) => `<div><span>${esc(v)}</span><kbd>${esc(k)}</kbd></div>`).join('')}</div></div>` : ''}
     </div>` : ''}
     ${g.description ? `<div class="m-sec"><h4>From the Roblox page</h4><div class="desc${descOpen ? ' full' : ''}" id="mDesc">${esc(g.description)}</div><button class="more" type="button" id="mMore">${descOpen ? 'Show less' : 'Read more'}</button></div>` : ''}
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn hot sm" href="${playUrl(g)}" target="_blank" rel="noopener">Play on Roblox ↗</a><a class="btn discord sm" data-discord href="https://discord.gg/${esc(CONFIG.discordInvite)}" target="_blank" rel="noopener">Discord</a></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn hot sm" href="${playUrl(g)}" target="_blank" rel="noopener">Play on Roblox ↗</a><a class="btn sm" href="/game/${g.id}/">Full stats page</a><a class="btn discord sm" data-discord href="https://discord.gg/${esc(CONFIG.discordInvite)}" target="_blank" rel="noopener">Discord</a></div>`;
   if(hasHist) drawChart($('mChart'), g.id);
   const more = $('mMore');
   if(more){ const desc = $('mDesc');
@@ -1342,6 +1436,8 @@ function cmdItems(){
     ...IDS.map(G).map(g => ({ group:'Games', label:nameOf(g), hint:fmt(g.playing) + ' playing', icon:g.icon ? `<img src="${esc(g.icon)}" alt="">` : '', keys:(g.name + ' ' + g.description).toLowerCase(), run:() => { location.hash = 'game/' + g.id; } })),
     ...IDS.map(G).map(g => ({ group:'Play', label:'Play ' + nameOf(g), hint:'Roblox ↗', icon:ICON.link, keys:'play launch roblox ' + nameOf(g).toLowerCase(), run:() => window.open(playUrl(g), '_blank', 'noopener') })),
     { group:'Jump to', label:'Live stats', icon:ICON.sec, keys:'live stats ccu players chart', run:() => go('#live') },
+    { group:'Jump to', label:'Vehicle games on Roblox', icon:ICON.sec, keys:'vehicle games board scooter bike motorbike car ranking all games', run:() => { location.href = '/vehicle-games/'; } },
+    { group:'Jump to', label:'Look up any Roblox game', icon:ICON.sec, keys:'look up lookup search any game stats player count', run:() => { location.href = '/lookup/'; } },
     { group:'Jump to', label:'Updates & patch notes', icon:ICON.sec, keys:'updates patch notes changelog', run:() => go('#updates') },
     { group:'Jump to', label:'Community & contact', icon:ICON.sec, keys:'community contact owner discord email', run:() => go('#community') },
     { group:'Jump to', label:'Discord rules', icon:ICON.sec, keys:'rules discord', run:() => { document.querySelector('details.rules').open = true; go('details.rules'); } },
@@ -1387,6 +1483,7 @@ document.addEventListener('click', (e) => {
   const shot = t.closest('[data-shot]'); if(shot){ showShot(+shot.dataset.shot); clearInterval(featTimer); return; }
   const sg = t.closest('[data-slide-game]'); if(sg){ const i = slides.findIndex(s => s.id === sg.dataset.slideGame); if(i >= 0) goSlide(i); return; }
   const ser = t.closest('[data-series]'); if(ser){ series = ser.dataset.series; renderBento(); return; }
+  const hr = t.closest('[data-hrange]'); if(hr){ hrange = hr.dataset.hrange; document.querySelectorAll('[data-hrange]').forEach(b => b.setAttribute('aria-pressed', String(b === hr))); renderBento(); return; }
   if(t.closest('[data-close]')){ closeModal(); return; }
   if(t.closest('[data-cmdk-close]')){ cmdClose(); return; }
   const ci = t.closest('.cmdk-item'); if(ci){ cmdRun(+ci.dataset.i); return; }
@@ -1478,6 +1575,25 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() 
 $('rules').innerHTML = CONFIG.rules.map(([t, d], i) => `<div><span class="n">${String(i + 1).padStart(2, '0')}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('');
 $('year').textContent = new Date().getFullYear();
 document.querySelectorAll('[data-discord]').forEach(a => a.href = 'https://discord.gg/' + CONFIG.discordInvite);
+document.querySelectorAll('[data-mail]').forEach(a => a.href = 'mailto:' + CONFIG.email);
+document.querySelectorAll('[data-mail-text]').forEach(a => a.textContent = CONFIG.email);
+
+/* ---------- saved numbers from our server ---------- */
+const savedJSON = (p) => getJSON('/data/' + p + '?t=' + Math.floor(Date.now() / 120000), 10000);
+async function loadServer(){
+  const got = await Promise.allSettled(IDS.map(id => savedJSON('g/' + id + '.json')));
+  got.forEach((r, i) => { if(r.status === 'fulfilled' && r.value && r.value.r) state.server[IDS[i]] = r.value; });
+  renderBento();
+}
+async function loadVehicles(){
+  const host = $('vehList');
+  try{ state.board = await savedJSON('board.json'); if(state.mode === 'snapshot') useSnapshot(); }
+  catch(e){ if(!state.board){ host.innerHTML = '<div class="veh-empty">The list could not be loaded right now. <a href="/vehicle-games/" style="color:var(--text)">Open the full board</a>.</div>'; } return; }
+  const b = state.board, top = b.games.slice(0, 8);
+  const mine = b.games.filter(g => g.own).sort((a, c) => a.ra - c.ra)[0];
+  host.innerHTML = `<div class="veh-top"><b>${fmt(b.totals.all)}</b> people are playing the <b>${fmt(b.games.length)}</b> vehicle games we follow${mine ? `. ${esc(mine.n)} is number <b>${mine.rc}</b> of ${fmt(b.games.filter(g => g.k === mine.k).length)} ${esc(mine.k)} games` : ''}.</div>`
+    + top.map((g, i) => `<a class="veh-row${g.own ? ' own' : ''}" href="/game/${g.id}/"><span class="rk">${i + 1}</span>${g.i ? `<img src="${esc(g.i)}" alt="" width="44" height="44" loading="lazy">` : `<span class="ph">${esc(initials(g.n))}</span>`}<span class="nm"><b>${esc(g.n)}</b><small>${esc(g.c || '')}</small></span><span class="vcat vc-${esc(g.k)}">${esc(b.cats[g.k] || '')}</span><span class="pl">${fmt(g.p)}<small>playing</small></span></a>`).join('');
+}
 
 /* ---------- boot ---------- */
 (async function boot(){
@@ -1485,6 +1601,7 @@ document.querySelectorAll('[data-discord]').forEach(a => a.href = 'https://disco
   route();
   setTimeout(() => { if(!state.lastOk) useSnapshot(); }, 9000);
   loadArt();
+  loadServer(); loadVehicles();
   await tick();
   loadMeta();
   setTimeout(loadVotes, 800);
@@ -1492,6 +1609,7 @@ document.querySelectorAll('[data-discord]').forEach(a => a.href = 'https://disco
   setInterval(() => { if(!document.hidden) loadMeta(); }, META_MS);
   setInterval(() => { if(!document.hidden) loadVotes(); }, VOTES_MS);
   setInterval(() => { if(!document.hidden) renderUpdates(); }, 60000);
+  setInterval(() => { if(!document.hidden){ loadServer(); loadVehicles(); } }, 5 * 60000);
   document.addEventListener('visibilitychange', () => { renderLive(); if(!document.hidden && Date.now() - (state.lastOk || 0) > POLL_MS) tick(); });
 })();
 })();
