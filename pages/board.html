@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD}}
+<title>Vehicle games on Roblox: live player counts | Gogos Games</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="https://gogosgames.com/vehicle-games/">
+<meta property="og:title" content="Vehicle games on Roblox, live player counts">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gogosgames.com/vehicle-games/">
+</head>
+<body data-page="board">
+{{BG}}
+{{NAV}}
+<main class="page">
+  <section class="wrap page-head">
+    <div class="kicker">Vehicle games</div>
+    <h1>Vehicle games on Roblox</h1>
+    <p class="lede">Scooter, bike, motorbike and car games, ranked by players right now. Saved every 10 minutes.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="cat-tiles" id="catTiles">{{TILES}}</div>
+  </section>
+
+  <section class="wrap">
+    <div class="glass tile">
+      <div class="chart-head">
+        <div>
+          <div class="k" id="chartTitle">Players in vehicle games</div>
+          <div class="v num" id="chartNow">-</div>
+        </div>
+        <div class="seg" id="range" role="group" aria-label="Time range">
+          <button type="button" data-range="24h" aria-pressed="true">24 hours</button>
+          <button type="button" data-range="7d" aria-pressed="false">7 days</button>
+          <button type="button" data-range="30d" aria-pressed="false">30 days</button>
+        </div>
+      </div>
+      <div class="chart" id="chart"><div class="chart-empty">Loading the history</div></div>
+      <p class="chart-note" id="chartNote">All games on this board added together.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="list">
+    <div class="board-tools">
+      <div class="seg" id="catSeg" role="group" aria-label="Group"></div>
+      <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search by game or creator" autocomplete="off" aria-label="Search by game or creator"></label>
+      <label class="sort"><span>Sort</span><select id="sort" aria-label="Sort by">
+        <option value="p">Most players</option>
+        <option value="t1">Growing fastest</option>
+        <option value="r">Best rated</option>
+        <option value="v">Most visits</option>
+        <option value="u">Updated most recently</option>
+        <option value="cr">Newest games</option>
+      </select></label>
+    </div>
+    <div class="board glass">
+      <div class="bhead" aria-hidden="true"><span class="rk">#</span><span class="nm">Game</span><span class="ct">Type</span><span class="pl">Playing</span><span class="td">24 h</span><span class="rt">Rating</span><span class="vs">Visits</span></div>
+      <div id="rows">{{ROWS}}</div>
+      <div class="board-empty" id="empty" hidden>No game matches that search.</div>
+    </div>
+    <p class="chart-note"><span id="shown">{{COUNT}} games</span>. Last saved {{UPDATED}}. &ldquo;24 h&rdquo; compares the last day with the day before. A game joins the board once it has 20 or more players and leaves after 3 quiet weeks.</p>
+  </section>
+
+  <section class="wrap two">
+    <div class="glass tile">
+      <h2 class="h3">Just updated and new records</h2>
+      <div class="events" id="events">{{EVENTS}}</div>
+    </div>
+    <div class="glass tile">
+      <h2 class="h3">Look up any Roblox game</h2>
+      <p class="muted">Paste a Roblox game link, a place ID or a name. Works for every game, not only vehicle games.</p>
+      <form class="lookup-form" action="/lookup/" method="get">
+        <input name="q" type="text" placeholder="Link, place ID or name" autocomplete="off" aria-label="Roblox game link, ID or name" required>
+        <button class="btn hot sm" type="submit">Look up</button>
+      </form>
+      <h2 class="h3" style="margin-top:28px">For game makers</h2>
+      <p class="muted">Every game here has its own page with player history, busiest hours and a live badge you can put on your own posts.</p>
+    </div>
+  </section>
+</main>
+{{FOOT}}
+<script src="/assets/stats.js?v={{V}}" defer></script>
+</body>
+</html>

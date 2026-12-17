@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD}}
+<title>{{NAME}} player count and live stats | Gogos Games</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{URL}}">
+<meta property="og:title" content="{{NAME}}: {{PLAYING}} playing">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{OGIMG}}">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body data-page="game" data-id="{{ID}}" data-own="{{OWN}}">
+{{BG}}
+{{NAV}}
+<main class="page">
+  <section class="game-hero">
+    <div class="gh-art" style="background-image:url('{{THUMB}}')" aria-hidden="true"></div>
+    <div class="wrap gh-in">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/vehicle-games/">Vehicle games</a><span>/</span><a href="/vehicle-games/?cat={{CAT}}">{{CATLABEL}}</a></nav>
+      <div class="gh-row">
+        {{ICON}}
+        <div class="gh-name">
+          <h1>{{NAME}}</h1>
+          <div class="by">by {{CREATOR}}<span class="mi">Number {{RANKCAT}} of {{CATCOUNT}} {{CATLABEL}}</span></div>
+        </div>
+        <div class="gh-actions">
+          <a class="btn hot sm" href="https://www.roblox.com/games/{{PLACE}}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>Play on Roblox</a>
+          <button class="btn sm" type="button" id="share">Copy link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="stat-grid">
+      <div class="glass st big"><div class="k"><i class="dot"></i>Playing now</div><div class="v g num" id="sNow">{{PLAYING}}</div><div class="s" id="sNowSub">From Roblox</div></div>
+      <div class="glass st"><div class="k">Peak in the last 24 hours</div><div class="v num" id="sPeak">{{PEAK24}}</div></div>
+      <div class="glass st"><div class="k">Highest we have seen</div><div class="v num">{{PEAKALL}}</div><div class="s">on {{PEAKAT}}</div></div>
+      <div class="glass st"><div class="k">Rating</div><div class="v">{{RATING}}</div><div class="s">{{VOTES}}</div></div>
+      <div class="glass st"><div class="k">Visits</div><div class="v" title="{{VISITSFULL}}">{{VISITS}}</div></div>
+      <div class="glass st"><div class="k">Favourites</div><div class="v" title="{{FAVSFULL}}">{{FAVS}}</div></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="glass tile">
+      <div class="chart-head">
+        <div><h2 class="h3">Players over time</h2><p class="muted" id="chartSub">Saved about every 10 minutes</p></div>
+        <div class="seg" id="range" role="group" aria-label="Time range">
+          <button type="button" data-range="24h" aria-pressed="true">24 hours</button>
+          <button type="button" data-range="7d" aria-pressed="false">7 days</button>
+          <button type="button" data-range="30d" aria-pressed="false">30 days</button>
+          <button type="button" data-range="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+      <div class="chart" id="chart"><div class="chart-empty">Loading the history</div></div>
+      <p class="chart-note" id="chartNote">We started saving this game on {{TRACKED}}.</p>
+    </div>
+  </section>
+
+  <section class="wrap two">
+    <div class="glass tile">
+      <h2 class="h3">Busiest times</h2>
+      <p class="muted" id="heatSub">Average players by day and hour, in your time zone.</p>
+      <div class="heat" id="heat"><div class="chart-empty">Needs a few days of data</div></div>
+    </div>
+    <div class="glass tile">
+      <h2 class="h3">Facts</h2>
+      <div class="facts">
+        <div><span>Released</span><b>{{CREATED}}</b></div>
+        <div><span>Last updated</span><b id="fUpd">{{UPDATED}}</b></div>
+        <div><span>Server size</span><b>{{MAX}} players</b></div>
+        <div><span>Servers running, at least</span><b id="fServers">-</b></div>
+        <div><span>Change, last 24 hours</span><b id="fT1">-</b></div>
+        <div><span>Change, last 7 days</span><b id="fT7">-</b></div>
+        <div><span>Rank on the board</span><b>{{RANKALL}} of {{TOTAL}}</b></div>
+        <div><span>Saved since</span><b>{{TRACKED}}</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="glass tile">
+      <h2 class="h3">Show the live player count on your own posts</h2>
+      <p class="muted">A small picture that shows how many people are playing. It updates about every 10 minutes. Works on the Roblox DevForum, GitHub and most websites.</p>
+      <div class="badge-box">
+        <img src="/badge/{{ID}}.svg" alt="{{NAME}} players now" height="20">
+        <div class="codes">
+          <div><span>Forum post</span><code id="cMd">[![{{NAME}} players](https://gogosgames.com/badge/{{ID}}.svg)](https://gogosgames.com/game/{{ID}}/)</code><button class="btn xs" type="button" data-copy="cMd">Copy</button></div>
+          <div><span>Website</span><code id="cHtml">&lt;a href="https://gogosgames.com/game/{{ID}}/"&gt;&lt;img src="https://gogosgames.com/badge/{{ID}}.svg" alt="{{NAME}} players"&gt;&lt;/a&gt;</code><button class="btn xs" type="button" data-copy="cHtml">Copy</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="h3 sec-title">More {{CATLABEL}}</h2>
+    <div class="sims">{{SIMILAR}}</div>
+  </section>
+
+  <section class="wrap">
+    <div class="glass tile">
+      <h2 class="h3">About {{NAME}}</h2>
+      <div class="about-text" id="about">{{ABOUT}}</div>
+      <p class="muted small">Written by the game&rsquo;s creator on Roblox.</p>
+    </div>
+  </section>
+</main>
+{{FOOT}}
+<div class="toast" id="toast" role="status" aria-live="polite"><i><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span id="toastText"></span></div>
+<script src="/assets/stats.js?v={{V}}" defer></script>
+</body>
+</html>

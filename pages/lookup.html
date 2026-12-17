@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD}}
+<title>Look up any Roblox game: live players, visits and rating | Gogos Games</title>
+<meta name="description" content="Paste any Roblox game link, place ID or name to see how many people are playing it right now, its visits, favourites, rating and last update.">
+<link rel="canonical" href="https://gogosgames.com/lookup/">
+<meta property="og:title" content="Look up any Roblox game">
+<meta property="og:description" content="Live players, visits, favourites and rating for any Roblox game.">
+<meta property="og:type" content="website">
+</head>
+<body data-page="lookup">
+{{BG}}
+{{NAV}}
+<main class="page">
+  <section class="wrap page-head narrow">
+    <div class="kicker">Look up a game</div>
+    <h1>Look up a game</h1>
+    <p class="lede">Paste a Roblox game link, a place ID or a name. Works for any game.</p>
+    <form class="lookup-form big" id="form" action="/lookup/" method="get">
+      <input id="q" name="q" type="text" placeholder="Link, place ID or name" autocomplete="off" aria-label="Roblox game link, ID or name" required>
+      <button class="btn hot" type="submit">Look up</button>
+    </form>
+  </section>
+  <section class="wrap narrow" id="out" aria-live="polite"></section>
+</main>
+{{FOOT}}
+<script src="/assets/stats.js?v={{V}}" defer></script>
+</body>
+</html>
