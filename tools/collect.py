@@ -6,7 +6,7 @@ It only reads Roblox's public web pages for games (no keys, no accounts).
 The store folder is the database: games.json, meta.json, events.json and hist/<id>.json.
 Nothing is ever written half way: each file is written to a temp file and then swapped in.
 """
-import json, os, re, sys, time, urllib.request, urllib.error, urllib.parse
+import json, os, queue, re, socket, sys, threading, time, urllib.request, urllib.error, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = 'Mozilla/5.0 (compatible; stats-collector/1.0)'
@@ -19,32 +19,85 @@ KEEP_RECENT = 7 * 86400 + 3600      # raw points: 7 days
 KEEP_HOURLY = 45 * 86400            # hourly buckets: 45 days
 MIN_GAP = 240                       # two runs closer than 4 minutes: the second one only refreshes meta
 stats = {'requests': 0, 'errors': 0, 'fallbacks': 0}
+START = time.time()
+REQ_TIMEOUT = 12                    # seconds per request
+RUN_BUDGET = 330                    # stop asking Roblox after 5.5 minutes, so a run never piles onto the next one
+DISCOVER_BUDGET = 150               # time allowed for looking for new games
+notes = [0]
+
+
+def note(msg):
+    # a short line for every slow or failed request, at most 40 per run
+    notes[0] += 1
+    if notes[0] <= 40:
+        log('  ' + msg)
 
 
 def log(*a):
     print(*a, flush=True)
 
 
+socket.setdefaulttimeout(REQ_TIMEOUT)
+_addrinfo = socket.getaddrinfo
+
+
+def _ipv4_first(*a, **k):
+    # some cloud machines can't reach IPv6 addresses, so try IPv4 ones first
+    return sorted(_addrinfo(*a, **k), key=lambda r: r[0] != socket.AF_INET)
+
+
+socket.getaddrinfo = _ipv4_first
+
+
+def fetch(url):
+    # A hard limit for the whole request: some servers accept the connection and then never answer.
+    box = queue.Queue(maxsize=1)
+
+    def work():
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
+            with urllib.request.urlopen(req, timeout=REQ_TIMEOUT) as r:
+                box.put(('ok', r.read()))
+        except Exception as e:
+            box.put(('err', e))
+    threading.Thread(target=work, daemon=True).start()
+    try:
+        kind, val = box.get(timeout=REQ_TIMEOUT + 3)
+    except queue.Empty:
+        raise TimeoutError('no answer in %ds' % (REQ_TIMEOUT + 3))
+    if kind == 'err':
+        raise val
+    return val
+
+
 def get(host, path, tries=3):
     last = None
     for n, base in enumerate(HOSTS[host]):
         for attempt in range(tries):
+            if time.time() - START > RUN_BUDGET:
+                stats['errors'] += 1
+                raise RuntimeError('%s: time budget used' % host)
             stats['requests'] += 1
+            t0 = time.time()
+            site = base.split('//')[1].split('.')[1]
             try:
-                req = urllib.request.Request(base + path, headers={'User-Agent': UA, 'Accept': 'application/json'})
-                with urllib.request.urlopen(req, timeout=25) as r:
-                    if n:
-                        stats['fallbacks'] += 1
-                    return json.loads(r.read().decode('utf-8'))
+                data = json.loads(fetch(base + path).decode('utf-8'))
+                if n:
+                    stats['fallbacks'] += 1
+                if time.time() - t0 > 6:
+                    note('%s %s took %.0fs' % (site, host, time.time() - t0))
+                return data
             except urllib.error.HTTPError as e:
                 last = 'HTTP %s' % e.code
+                note('%s %s answered %s' % (site, host, e.code))
                 if e.code == 429 or e.code >= 500:
-                    time.sleep(3 + attempt * 4)
+                    time.sleep(2 + attempt * 3)
                     continue
                 break
             except Exception as e:  # network trouble
                 last = repr(e)[:120]
-                time.sleep(2 + attempt * 3)
+                note('%s %s failed after %.0fs: %s' % (site, host, time.time() - t0, last[:60]))
+                time.sleep(1 + attempt * 2)
     stats['errors'] += 1
     raise RuntimeError('%s %s: %s' % (host, path[:90], last))
 
@@ -111,33 +164,49 @@ def iso_ts(s):
 
 
 # ---------------------------------------------------------------- discovery
-def discover(cfg, games, now, first_run, events):
+def discover(cfg, games, now, first_run, events, meta):
+    """Searches Roblox for vehicle games. Returns True when every search ran.
+    If time runs out, the next run carries on from where this one stopped."""
     found = {}
-    for key in cfg['order']:
-        for q in cfg['categories'][key]['queries']:
-            token = ''
-            for page in range(1, 4):
-                path = '/search-api/omni-search?' + urllib.parse.urlencode(
-                    {'searchQuery': q, 'pageToken': token, 'sessionId': 'stats%d' % (now // 3600), 'pageType': 'all'})
-                try:
-                    res = get('apis', path)
-                except RuntimeError as e:
-                    log('  search failed:', e)
-                    break
-                for grp in res.get('searchResults') or []:
-                    if grp.get('contentGroupType') != 'Game':
+    until = time.time() + DISCOVER_BUDGET
+    every = [(key, q) for key in cfg['order'] for q in cfg['categories'][key]['queries']]
+    start = meta.get('discoverPos', 0) % len(every)
+    todo = every[start:] + every[:start]
+    done = fails = 0
+    for key, q in todo:
+        if time.time() > until:
+            log('  discovery paused after %ds: %d of %d searches done, the rest runs next time' % (DISCOVER_BUDGET, done, len(todo)))
+            break
+        token, t0, before = '', time.time(), len(found)
+        for page in range(1, 4):
+            path = '/search-api/omni-search?' + urllib.parse.urlencode(
+                {'searchQuery': q, 'pageToken': token, 'sessionId': 'stats%d' % (now // 3600), 'pageType': 'all'})
+            try:
+                res = get('apis', path)
+            except RuntimeError as e:
+                log('  search failed:', e)
+                fails += 1
+                break
+            for grp in res.get('searchResults') or []:
+                if grp.get('contentGroupType') != 'Game':
+                    continue
+                for c in grp.get('contents') or []:
+                    uid = c.get('universeId')
+                    if not uid or c.get('isSponsored'):
                         continue
-                    for c in grp.get('contents') or []:
-                        uid = c.get('universeId')
-                        if not uid or c.get('isSponsored'):
-                            continue
-                        old = found.get(uid)
-                        if not old or page < old['page']:
-                            found[uid] = {'name': c.get('name') or '', 'playing': c.get('playerCount') or 0, 'page': page, 'qcat': key}
-                token = res.get('nextPageToken') or ''
-                time.sleep(0.4)
-                if not token:
-                    break
+                    old = found.get(uid)
+                    if not old or page < old['page']:
+                        found[uid] = {'name': c.get('name') or '', 'playing': c.get('playerCount') or 0, 'page': page, 'qcat': key}
+            token = res.get('nextPageToken') or ''
+            time.sleep(0.4)
+            if not token or time.time() > until:
+                break
+        if fails:
+            log('  search is not answering, the rest is tried next run')
+            break
+        done += 1
+        log('  "%s": %d new candidates in %.0fs' % (q, len(found) - before, time.time() - t0))
+    meta['discoverPos'] = (start + done) % len(every)
     added = 0
     excl = set(int(x) for x in cfg.get('excludeIds', []))
     for uid, c in found.items():
@@ -154,6 +223,7 @@ def discover(cfg, games, now, first_run, events):
         if not first_run:
             events.append({'t': now, 'id': uid, 'type': 'new', 'v': c['playing']})
     log('  discovery: %d candidates, %d added' % (len(found), added))
+    return done == len(todo)
 
 
 # ---------------------------------------------------------------- history
@@ -205,8 +275,8 @@ def main():
         games[sid]['cat'] = inc['cat']
     if first_run or now - meta.get('lastDiscover', 0) >= cfg['discoverEveryHours'] * 3600:
         log('Looking for vehicle games')
-        discover(cfg, games, now, first_run and not meta, events)
-        meta['lastDiscover'] = now
+        if discover(cfg, games, now, not meta.get('lastDiscover'), events, meta):
+            meta['lastDiscover'] = now
     for x in cfg.get('excludeIds', []):
         games.pop(str(x), None)
 
