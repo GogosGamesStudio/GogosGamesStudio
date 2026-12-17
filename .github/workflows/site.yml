@@ -1,0 +1,79 @@
+# Saves player numbers from Roblox about every 10 minutes and publishes the site.
+# The numbers live on the "data" branch (one commit, replaced each time, so the repo stays small).
+# A copy of the data is kept as a download for 30 days, once a day.
+name: Update stats and site
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: stats-site
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Get the site files
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Get the saved numbers
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch data "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" store || mkdir -p store
+          rm -rf store/.git
+
+      - name: Collect numbers from Roblox
+        id: collect
+        run: python3 src/tools/collect.py store
+
+      - name: Save the numbers
+        if: steps.collect.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd store
+          git init --quiet -b data
+          git config user.name "stats-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "Numbers $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --quiet --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          rm -rf .git
+
+      - name: Daily copy of the numbers
+        if: steps.collect.outputs.backup == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: numbers-backup-${{ github.run_id }}
+          path: store
+          retention-days: 30
+
+      - name: Build the pages
+        run: python3 src/tools/build.py src store site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@v4
