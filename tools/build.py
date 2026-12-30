@@ -117,11 +117,11 @@ NAV = '''<header class="nav stuck" id="nav"><div class="wrap"><div class="nav-in
 <a class="logo" href="/" aria-label="Gogos Games home"><span class="logo-mark" aria-hidden="true">G</span><span class="logo-txt">Gogos Games</span></a>
 <nav class="nav-links" aria-label="Pages"><a href="/#games">Our games</a><a href="/vehicle-games/"%s>Vehicle games</a><a href="/lookup/"%s>Look up a game</a><a href="/#community">Community</a></nav>
 <div class="nav-right"><a class="btn sm" href="/lookup/" aria-label="Look up a game"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4" stroke-linecap="round"/></svg><span class="lbl">Look up</span></a>
-<a class="btn discord sm" href="https://discord.gg/gogosgames" target="_blank" rel="noopener">Discord</a></div>
+<a class="btn discord sm" href="https://discord.gg/aMeHCyU3GR" target="_blank" rel="noopener">Discord</a></div>
 </div></div></header>'''
 FOOT = '''<footer><div class="wrap foot-in">
 <span>&copy; %s Gogos Games Studios. Numbers from Roblox&rsquo;s public game pages. Not affiliated with Roblox Corporation.</span>
-<nav aria-label="Elsewhere"><a href="/">Home</a><a href="/vehicle-games/">Vehicle games</a><a href="/lookup/">Look up a game</a><a href="https://discord.gg/gogosgames" target="_blank" rel="noopener">Discord</a></nav>
+<nav aria-label="Elsewhere"><a href="/">Home</a><a href="/vehicle-games/">Vehicle games</a><a href="/lookup/">Look up a game</a><a href="https://discord.gg/aMeHCyU3GR" target="_blank" rel="noopener">Discord</a></nav>
 </div></footer>'''
 HEAD = '''<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
