@@ -1,0 +1,100 @@
+{
+ "codes": [
+  [
+   "CHRISTMASLIGHTS",
+   "$10,000"
+  ],
+  [
+   "OGMAP",
+   "$5,000"
+  ],
+  [
+   "ECONOMY",
+   "$3,000"
+  ]
+ ],
+ "pass": {
+  "name": "Pedal Pass, season 3",
+  "ends": "2027-02-05T20:00:00Z"
+ },
+ "daily": [
+  [
+   "ride",
+   "Ride 10 km",
+   3500
+  ],
+  [
+   "wheelie",
+   "2 minutes of wheelies",
+   4500
+  ],
+  [
+   "speed",
+   "Reach 70 km/h",
+   3000
+  ],
+  [
+   "long",
+   "One wheelie of 30 seconds",
+   7500
+  ],
+  [
+   "deliver",
+   "6 deliveries",
+   6500
+  ]
+ ],
+ "extra": [
+  [
+   "calendar",
+   "Open today's calendar door"
+  ],
+  [
+   "code",
+   "Look for a new code"
+  ],
+  [
+   "guess",
+   "Guess the vehicle"
+  ],
+  [
+   "play30",
+   "Play 30 minutes for Pedal Pass credits"
+  ]
+ ],
+ "weekly": [
+  [
+   "w15",
+   "15 minutes of wheelies",
+   20000
+  ],
+  [
+   "ride100",
+   "Ride 100 km",
+   26000
+  ],
+  [
+   "w50",
+   "50 wheelies of 5 seconds or more",
+   17000
+  ],
+  [
+   "w90",
+   "One wheelie of 90 seconds",
+   32000
+  ],
+  [
+   "police",
+   "Escape the police 10 times",
+   30000
+  ],
+  [
+   "summit",
+   "Set a Summit Sprint time",
+   0
+  ]
+ ],
+ "how": {
+  "tuttio-soleil01": "Was 799 Robux until 1 January 2027"
+ }
+}

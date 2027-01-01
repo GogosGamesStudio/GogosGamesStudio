@@ -1,88 +1,52 @@
-# Saves player numbers from Roblox about every 10 minutes and publishes the site.
-# The numbers live on the "data" branch (one commit, replaced each time, so the repo stays small).
-# A copy of the data is kept as a download for 30 days, once a day.
-name: Update stats and site
+# Builds gogosgames.com and puts it online: after every change, and twice a day so the saved copy of the numbers stays young.
+# The live numbers do not come from here. They come from the Cloudflare worker "gogos-site" (api.gogosgames.com).
+name: Publish the site
 
 on:
-  schedule:
-    - cron: '*/10 * * * *'
   push:
     branches: [main]
+  schedule:
+    - cron: '23 5,17 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: stats-site
+  group: site
   cancel-in-progress: false
 
 jobs:
-  update:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: https://gogosgames.com
     steps:
-      - name: Get the site files
-        uses: actions/checkout@v4
-        with:
-          path: src
+      - uses: actions/checkout@v4
 
-      - name: Get the saved numbers
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          git clone --quiet --depth 1 --branch data "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" store || mkdir -p store
-          rm -rf store/.git
-
-      - name: Collect numbers from Roblox
-        id: collect
-        timeout-minutes: 8
-        continue-on-error: true
-        run: python3 src/tools/collect.py store
-
-      - name: Save the numbers
-        if: steps.collect.outputs.changed == 'true'
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          cd store
-          git init --quiet -b data
-          git config user.name "stats-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit --quiet -m "Numbers $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push --quiet --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
-          rm -rf .git
-
-      - name: Daily copy of the numbers
-        if: steps.collect.outputs.backup == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: numbers-backup-${{ github.run_id }}
-          path: store
-          retention-days: 30
-
-      # With no saved numbers yet, nothing is published: the site that is live now stays up.
       - name: Build the pages
-        if: hashFiles('store/games.json') != ''
-        run: python3 src/tools/build.py src store site
+        run: python3 tools/build.py . site
+
+      # Never put a half-built site online
+      - name: Check the result
+        run: |
+          for f in index.html garage/index.html garage/g4/index.html today/index.html arcade/wheelie/index.html charts/index.html help/index.html 404.html CNAME sitemap.xml data/last.json data/tracked.json css/site.css js/core.js img/hero.webp googlec459b890c8eb9618.html; do
+            test -s "site/$f" || { echo "missing: $f"; exit 1; }
+          done
+          test "$(find site -name index.html | wc -l)" -ge 100
 
       - uses: actions/configure-pages@v5
-        if: hashFiles('store/games.json') != ''
 
       - uses: actions/upload-pages-artifact@v3
-        if: hashFiles('store/games.json') != ''
         with:
           path: site
 
       - name: Publish
         id: deploy
-        if: hashFiles('store/games.json') != ''
         continue-on-error: true
         uses: actions/deploy-pages@v4
 

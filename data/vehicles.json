@@ -1,0 +1,1617 @@
+{
+ "version": 1667,
+ "checked": "2026-12-28",
+ "vehicles": [
+  {
+   "id": "s1-max",
+   "name": "KuKirin S1 Max",
+   "kind": "scooter",
+   "price": 0,
+   "robux": null,
+   "stock": 25,
+   "parts": 38,
+   "best": 43,
+   "plasma": 44,
+   "graphene": 45,
+   "volt": 36,
+   "ah": 10.4,
+   "range": "30-39",
+   "hill": 15,
+   "motors": 1,
+   "kg": 16.0,
+   "pull": 1,
+   "up": {
+    "s1": [
+     500,
+     1
+    ],
+    "s2": [
+     1250,
+     2
+    ],
+    "s3": [
+     2000,
+     2
+    ],
+    "hd": [
+     2000,
+     1
+    ],
+    "vesc": [
+     300,
+     1
+    ],
+    "hc": [
+     750,
+     1
+    ],
+    "dm": [
+     1250,
+     2
+    ],
+    "rw": [
+     2250,
+     1
+    ],
+    "fw": [
+     2500,
+     1
+    ],
+    "wt": [
+     50,
+     1
+    ],
+    "cf": [
+     1250,
+     0
+    ],
+    "br": [
+     500,
+     0
+    ],
+    "hy": [
+     1000,
+     0
+    ],
+    "sm": [
+     500,
+     0
+    ]
+   },
+   "bat": [
+    8770,
+    "STREET, 13 lanes, 2 BIG TANK each"
+   ],
+   "cells": {
+    "cash": 11,
+    "plasma": 12,
+    "graphene": 13
+   }
+  },
+  {
+   "id": "g2-pro",
+   "name": "KuKirin G2 Pro",
+   "kind": "scooter",
+   "price": 200,
+   "robux": null,
+   "stock": 50,
+   "parts": 75,
+   "best": 87,
+   "plasma": 88,
+   "graphene": 89,
+   "volt": 48,
+   "ah": 15.6,
+   "range": "46-58",
+   "hill": 19,
+   "motors": 1,
+   "kg": 25.0,
+   "pull": 2,
+   "up": {
+    "s1": [
+     850,
+     3
+    ],
+    "s2": [
+     2250,
+     4
+    ],
+    "s3": [
+     3500,
+     3
+    ],
+    "hd": [
+     3250,
+     1
+    ],
+    "vesc": [
+     550,
+     3
+    ],
+    "hc": [
+     1250,
+     2
+    ],
+    "dm": [
+     2250,
+     4
+    ],
+    "rw": [
+     3750,
+     2
+    ],
+    "fw": [
+     4250,
+     1
+    ],
+    "wt": [
+     100,
+     2
+    ],
+    "cf": [
+     2250,
+     0
+    ],
+    "br": [
+     850,
+     0
+    ],
+    "hy": [
+     1750,
+     0
+    ],
+    "sm": [
+     850,
+     0
+    ]
+   },
+   "bat": [
+    23100,
+    "LONG, 17 lanes, 1 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 23,
+    "plasma": 24,
+    "graphene": 25
+   }
+  },
+  {
+   "id": "g2",
+   "name": "KuKirin G2",
+   "kind": "scooter",
+   "price": 400,
+   "robux": null,
+   "stock": 55,
+   "parts": 80,
+   "best": 94,
+   "plasma": 95,
+   "graphene": 97,
+   "volt": 48,
+   "ah": null,
+   "range": "45-55",
+   "hill": null,
+   "motors": 1,
+   "kg": 25.3,
+   "pull": 3,
+   "up": {
+    "s1": [
+     1250,
+     3
+    ],
+    "s2": [
+     2750,
+     4
+    ],
+    "s3": [
+     4500,
+     3
+    ],
+    "hd": [
+     4250,
+     1
+    ],
+    "vesc": [
+     700,
+     3
+    ],
+    "hc": [
+     1750,
+     2
+    ],
+    "dm": [
+     2750,
+     4
+    ],
+    "rw": [
+     5250,
+     2
+    ],
+    "fw": [
+     5750,
+     1
+    ],
+    "wt": [
+     150,
+     2
+    ],
+    "cf": [
+     2750,
+     0
+    ],
+    "br": [
+     1250,
+     0
+    ],
+    "hy": [
+     2250,
+     0
+    ],
+    "sm": [
+     1250,
+     0
+    ]
+   },
+   "bat": [
+    23100,
+    "LONG, 17 lanes, 1 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 25,
+    "plasma": 26,
+    "graphene": 28
+   }
+  },
+  {
+   "id": "a1",
+   "name": "KuKirin A1",
+   "kind": "scooter",
+   "price": 600,
+   "robux": null,
+   "stock": 55,
+   "parts": 80,
+   "best": 94,
+   "plasma": 95,
+   "graphene": 97,
+   "volt": 48,
+   "ah": 13.0,
+   "range": "30-45",
+   "hill": 20,
+   "motors": 1,
+   "kg": 25.5,
+   "pull": 4,
+   "up": {
+    "s1": [
+     1250,
+     3
+    ],
+    "s2": [
+     2750,
+     4
+    ],
+    "s3": [
+     4500,
+     3
+    ],
+    "hd": [
+     4250,
+     1
+    ],
+    "vesc": [
+     700,
+     3
+    ],
+    "hc": [
+     1750,
+     2
+    ],
+    "dm": [
+     2750,
+     4
+    ],
+    "rw": [
+     5250,
+     2
+    ],
+    "fw": [
+     5750,
+     1
+    ],
+    "wt": [
+     150,
+     2
+    ],
+    "cf": [
+     2750,
+     0
+    ],
+    "br": [
+     1250,
+     0
+    ],
+    "hy": [
+     2250,
+     0
+    ],
+    "sm": [
+     1250,
+     0
+    ]
+   },
+   "bat": [
+    23100,
+    "LONG, 17 lanes, 1 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 25,
+    "plasma": 26,
+    "graphene": 28
+   }
+  },
+  {
+   "id": "g3",
+   "name": "KuKirin G3",
+   "kind": "scooter",
+   "price": 1000,
+   "robux": null,
+   "stock": 57,
+   "parts": 84,
+   "best": 98,
+   "plasma": 99,
+   "graphene": 101,
+   "volt": 52,
+   "ah": 18.0,
+   "range": "45-55",
+   "hill": 25,
+   "motors": 1,
+   "kg": 25.0,
+   "pull": 6,
+   "up": {
+    "s1": [
+     1250,
+     3
+    ],
+    "s2": [
+     3250,
+     5
+    ],
+    "s3": [
+     5000,
+     3
+    ],
+    "hd": [
+     4750,
+     1
+    ],
+    "vesc": [
+     800,
+     3
+    ],
+    "hc": [
+     2000,
+     2
+    ],
+    "dm": [
+     3250,
+     5
+    ],
+    "rw": [
+     5750,
+     2
+    ],
+    "fw": [
+     6250,
+     1
+    ],
+    "wt": [
+     150,
+     2
+    ],
+    "cf": [
+     3250,
+     0
+    ],
+    "br": [
+     1250,
+     0
+    ],
+    "hy": [
+     2500,
+     0
+    ],
+    "sm": [
+     1250,
+     0
+    ]
+   },
+   "bat": [
+    47800,
+    "LONG, 18 lanes, 2 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 26,
+    "plasma": 27,
+    "graphene": 29
+   }
+  },
+  {
+   "id": "g2-max",
+   "name": "KuKirin G2 Max",
+   "kind": "scooter",
+   "price": 1500,
+   "robux": null,
+   "stock": 60,
+   "parts": 88,
+   "best": 102,
+   "plasma": 104,
+   "graphene": 105,
+   "volt": 48,
+   "ah": 20.8,
+   "range": "58-70",
+   "hill": 22,
+   "motors": 1,
+   "kg": 31.7,
+   "pull": 5,
+   "up": {
+    "s1": [
+     1500,
+     3
+    ],
+    "s2": [
+     3750,
+     5
+    ],
+    "s3": [
+     6000,
+     4
+    ],
+    "hd": [
+     5500,
+     1
+    ],
+    "vesc": [
+     950,
+     3
+    ],
+    "hc": [
+     2250,
+     2
+    ],
+    "dm": [
+     3750,
+     5
+    ],
+    "rw": [
+     6750,
+     2
+    ],
+    "fw": [
+     7500,
+     1
+    ],
+    "wt": [
+     200,
+     2
+    ],
+    "cf": [
+     3750,
+     0
+    ],
+    "br": [
+     1500,
+     0
+    ],
+    "hy": [
+     3000,
+     0
+    ],
+    "sm": [
+     1500,
+     0
+    ]
+   },
+   "bat": [
+    23100,
+    "LONG, 17 lanes, 1 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 27,
+    "plasma": 29,
+    "graphene": 30
+   }
+  },
+  {
+   "id": "g2-ultra",
+   "name": "KuKirin G2 Ultra",
+   "kind": "scooter",
+   "price": 2000,
+   "robux": null,
+   "stock": 62,
+   "parts": 91,
+   "best": 102,
+   "plasma": 104,
+   "graphene": 105,
+   "volt": 48,
+   "ah": 18.0,
+   "range": "50-55",
+   "hill": 26,
+   "motors": 2,
+   "kg": 31.0,
+   "pull": 9,
+   "up": {
+    "s1": [
+     1750,
+     4
+    ],
+    "s2": [
+     4000,
+     6
+    ],
+    "s3": [
+     6500,
+     5
+    ],
+    "hd": [
+     6250,
+     2
+    ],
+    "vesc": [
+     1000,
+     4
+    ],
+    "hc": [
+     2500,
+     2
+    ],
+    "rw": [
+     7250,
+     2
+    ],
+    "fw": [
+     8250,
+     2
+    ],
+    "wt": [
+     200,
+     2
+    ],
+    "cf": [
+     4000,
+     0
+    ],
+    "br": [
+     1750,
+     0
+    ],
+    "hy": [
+     3250,
+     0
+    ],
+    "sm": [
+     1750,
+     0
+    ]
+   },
+   "bat": [
+    45200,
+    "LONG, 17 lanes, 2 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 28,
+    "plasma": 30,
+    "graphene": 31
+   }
+  },
+  {
+   "id": "g1-pro",
+   "name": "KuKirin G1 Pro",
+   "kind": "scooter",
+   "price": 2750,
+   "robux": null,
+   "stock": 65,
+   "parts": 94,
+   "best": 106,
+   "plasma": 108,
+   "graphene": 110,
+   "volt": 48,
+   "ah": 20.8,
+   "range": "55-70",
+   "hill": 25,
+   "motors": 2,
+   "kg": 36.0,
+   "pull": 7,
+   "up": {
+    "s1": [
+     2000,
+     4
+    ],
+    "s2": [
+     4750,
+     6
+    ],
+    "s3": [
+     7500,
+     5
+    ],
+    "hd": [
+     7000,
+     2
+    ],
+    "vesc": [
+     1250,
+     4
+    ],
+    "hc": [
+     2750,
+     2
+    ],
+    "rw": [
+     8500,
+     2
+    ],
+    "fw": [
+     9500,
+     2
+    ],
+    "wt": [
+     250,
+     2
+    ],
+    "cf": [
+     4750,
+     0
+    ],
+    "br": [
+     2000,
+     0
+    ],
+    "hy": [
+     3750,
+     0
+    ],
+    "sm": [
+     2000,
+     0
+    ]
+   },
+   "bat": [
+    28540,
+    "LONG, 17 lanes, 1 BIG TANK + 1 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 29,
+    "plasma": 31,
+    "graphene": 33
+   }
+  },
+  {
+   "id": "g2-master",
+   "name": "KuKirin G2 Master",
+   "kind": "scooter",
+   "price": 3500,
+   "robux": null,
+   "stock": 65,
+   "parts": 98,
+   "best": 109,
+   "plasma": 111,
+   "graphene": 113,
+   "volt": 52,
+   "ah": 20.8,
+   "range": "60-70",
+   "hill": 28,
+   "motors": 2,
+   "kg": 33.5,
+   "pull": 8,
+   "up": {
+    "s1": [
+     2000,
+     4
+    ],
+    "s2": [
+     4750,
+     7
+    ],
+    "s3": [
+     7500,
+     5
+    ],
+    "hd": [
+     7000,
+     2
+    ],
+    "vesc": [
+     1250,
+     4
+    ],
+    "hc": [
+     2750,
+     3
+    ],
+    "rw": [
+     8500,
+     3
+    ],
+    "fw": [
+     9500,
+     2
+    ],
+    "wt": [
+     250,
+     3
+    ],
+    "cf": [
+     4750,
+     0
+    ],
+    "br": [
+     2000,
+     0
+    ],
+    "hy": [
+     3750,
+     0
+    ],
+    "sm": [
+     2000,
+     0
+    ]
+   },
+   "bat": [
+    33040,
+    "LONG, 18 lanes, 1 LONG HAUL + 1 BIG TANK + 1 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 29,
+    "plasma": 31,
+    "graphene": 33
+   }
+  },
+  {
+   "id": "g3-pro",
+   "name": "KuKirin G3 Pro",
+   "kind": "scooter",
+   "price": 4500,
+   "robux": null,
+   "stock": 70,
+   "parts": 104,
+   "best": 117,
+   "plasma": 119,
+   "graphene": 120,
+   "volt": 52,
+   "ah": 23.4,
+   "range": "70-100",
+   "hill": 35,
+   "motors": 2,
+   "kg": 44.0,
+   "pull": 11,
+   "up": {
+    "s1": [
+     2250,
+     4
+    ],
+    "s2": [
+     6000,
+     8
+    ],
+    "s3": [
+     9500,
+     5
+    ],
+    "hd": [
+     8750,
+     2
+    ],
+    "vesc": [
+     1500,
+     4
+    ],
+    "hc": [
+     3500,
+     3
+    ],
+    "rw": [
+     10500,
+     3
+    ],
+    "fw": [
+     11750,
+     2
+    ],
+    "wt": [
+     300,
+     3
+    ],
+    "cf": [
+     6000,
+     0
+    ],
+    "br": [
+     2250,
+     0
+    ],
+    "hy": [
+     4750,
+     0
+    ],
+    "sm": [
+     2250,
+     0
+    ]
+   },
+   "bat": [
+    71200,
+    "LONG, 18 lanes, 3 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 32,
+    "plasma": 34,
+    "graphene": 35
+   }
+  },
+  {
+   "id": "t4",
+   "name": "KuKirin T4",
+   "kind": "scooter",
+   "price": 5000,
+   "robux": null,
+   "stock": 75,
+   "parts": 110,
+   "best": 127,
+   "plasma": 129,
+   "graphene": 131,
+   "volt": 52,
+   "ah": 22.5,
+   "range": "60-75",
+   "hill": 28,
+   "motors": 1,
+   "kg": 31.0,
+   "pull": 8,
+   "up": {
+    "s1": [
+     3000,
+     4
+    ],
+    "s2": [
+     7250,
+     6
+    ],
+    "s3": [
+     11500,
+     5
+    ],
+    "hd": [
+     10750,
+     2
+    ],
+    "vesc": [
+     1750,
+     4
+    ],
+    "hc": [
+     4250,
+     2
+    ],
+    "dm": [
+     7250,
+     6
+    ],
+    "rw": [
+     13000,
+     2
+    ],
+    "fw": [
+     14500,
+     2
+    ],
+    "wt": [
+     350,
+     2
+    ],
+    "cf": [
+     7250,
+     0
+    ],
+    "br": [
+     3000,
+     0
+    ],
+    "hy": [
+     5750,
+     0
+    ],
+    "sm": [
+     3000,
+     0
+    ]
+   },
+   "bat": [
+    47800,
+    "LONG, 18 lanes, 2 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 34,
+    "plasma": 36,
+    "graphene": 38
+   }
+  },
+  {
+   "id": "g4",
+   "name": "KuKirin G4",
+   "kind": "scooter",
+   "price": 6000,
+   "robux": 99,
+   "stock": 80,
+   "parts": 115,
+   "best": 134,
+   "plasma": 136,
+   "graphene": 138,
+   "volt": 60,
+   "ah": null,
+   "range": "70-75",
+   "hill": null,
+   "motors": 1,
+   "kg": 35.5,
+   "pull": 10,
+   "up": {
+    "s1": [
+     3500,
+     4
+    ],
+    "s2": [
+     8750,
+     6
+    ],
+    "s3": [
+     14000,
+     5
+    ],
+    "hd": [
+     13250,
+     2
+    ],
+    "vesc": [
+     2250,
+     4
+    ],
+    "hc": [
+     5250,
+     2
+    ],
+    "dm": [
+     8750,
+     6
+    ],
+    "rw": [
+     15750,
+     2
+    ],
+    "fw": [
+     17500,
+     2
+    ],
+    "wt": [
+     450,
+     2
+    ],
+    "cf": [
+     8750,
+     0
+    ],
+    "br": [
+     3500,
+     0
+    ],
+    "hy": [
+     7000,
+     0
+    ],
+    "sm": [
+     3500,
+     0
+    ]
+   },
+   "bat": [
+    61200,
+    "VENTED, 22 lanes, 2 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 36,
+    "plasma": 38,
+    "graphene": 40
+   }
+  },
+  {
+   "id": "g4-ultra",
+   "name": "KuKirin G4 Ultra",
+   "kind": "scooter",
+   "price": 8250,
+   "robux": null,
+   "stock": 85,
+   "parts": 126,
+   "best": 140,
+   "plasma": 143,
+   "graphene": 145,
+   "volt": 60,
+   "ah": 20.0,
+   "range": "50-80",
+   "hill": 36,
+   "motors": 2,
+   "kg": 43.4,
+   "pull": 12,
+   "up": {
+    "s1": [
+     4250,
+     6
+    ],
+    "s2": [
+     10500,
+     9
+    ],
+    "s3": [
+     16750,
+     7
+    ],
+    "hd": [
+     15750,
+     2
+    ],
+    "vesc": [
+     2750,
+     6
+    ],
+    "hc": [
+     6250,
+     3
+    ],
+    "rw": [
+     19000,
+     3
+    ],
+    "fw": [
+     21000,
+     2
+    ],
+    "wt": [
+     550,
+     3
+    ],
+    "cf": [
+     10500,
+     0
+    ],
+    "br": [
+     4250,
+     0
+    ],
+    "hy": [
+     8500,
+     0
+    ],
+    "sm": [
+     4250,
+     0
+    ]
+   },
+   "bat": [
+    46680,
+    "VENTED, 22 lanes, 2 BIG TANK + 1 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 38,
+    "plasma": 41,
+    "graphene": 43
+   }
+  },
+  {
+   "id": "g4-max",
+   "name": "KuKirin G4 Max",
+   "kind": "scooter",
+   "price": 22500,
+   "robux": null,
+   "stock": 90,
+   "parts": 134,
+   "best": 151,
+   "plasma": 153,
+   "graphene": 155,
+   "volt": 60,
+   "ah": 35.2,
+   "range": "75-95",
+   "hill": 40,
+   "motors": 2,
+   "kg": 64.0,
+   "pull": 13,
+   "up": {
+    "s1": [
+     5000,
+     6
+    ],
+    "s2": [
+     12500,
+     9
+    ],
+    "s3": [
+     20000,
+     7
+    ],
+    "hd": [
+     18750,
+     2
+    ],
+    "vesc": [
+     3250,
+     6
+    ],
+    "hc": [
+     7500,
+     4
+    ],
+    "rw": [
+     22500,
+     4
+    ],
+    "fw": [
+     25000,
+     2
+    ],
+    "wt": [
+     650,
+     4
+    ],
+    "cf": [
+     12500,
+     0
+    ],
+    "br": [
+     5000,
+     0
+    ],
+    "hy": [
+     10000,
+     0
+    ],
+    "sm": [
+     5000,
+     0
+    ]
+   },
+   "bat": [
+    61200,
+    "VENTED, 22 lanes, 2 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 41,
+    "plasma": 43,
+    "graphene": 45
+   }
+  },
+  {
+   "id": "x1",
+   "name": "KuKirin X1",
+   "kind": "ebike",
+   "price": 50000,
+   "robux": null,
+   "stock": 75,
+   "parts": 112,
+   "best": 125,
+   "plasma": 127,
+   "graphene": 129,
+   "volt": 48,
+   "ah": 20.8,
+   "range": "32-40",
+   "hill": 15,
+   "motors": 1,
+   "kg": 52.0,
+   "pull": 14,
+   "up": {
+    "s1": [
+     1500,
+     5
+    ],
+    "s2": [
+     3500,
+     8
+    ],
+    "s3": [
+     5750,
+     6
+    ],
+    "hd": [
+     5500,
+     2
+    ],
+    "vesc": [
+     900,
+     5
+    ],
+    "hc": [
+     2250,
+     3
+    ],
+    "rw": [
+     6500,
+     3
+    ],
+    "fw": [
+     7250,
+     2
+    ],
+    "wt": [
+     200,
+     3
+    ],
+    "cf": [
+     3500,
+     0
+    ],
+    "br": [
+     1500,
+     0
+    ],
+    "hy": [
+     3000,
+     0
+    ],
+    "sm": [
+     1500,
+     0
+    ]
+   },
+   "bat": [
+    45200,
+    "LONG, 17 lanes, 2 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 34,
+    "plasma": 36,
+    "graphene": 38
+   }
+  },
+  {
+   "id": "dualtron-victor-limited",
+   "name": "Dualtron Victor Limited",
+   "kind": "scooter",
+   "price": 120000,
+   "robux": null,
+   "stock": 95,
+   "parts": 137,
+   "best": 155,
+   "plasma": 158,
+   "graphene": 160,
+   "volt": 60,
+   "ah": 37.1,
+   "range": "115-120",
+   "hill": 35,
+   "motors": 2,
+   "kg": 39.1,
+   "pull": 15,
+   "up": {
+    "s1": [
+     5000,
+     6
+    ],
+    "s2": [
+     12500,
+     10
+    ],
+    "s3": [
+     20000,
+     7
+    ],
+    "hd": [
+     18750,
+     2
+    ],
+    "vesc": [
+     3250,
+     6
+    ],
+    "hc": [
+     7500,
+     3
+    ],
+    "rw": [
+     22500,
+     3
+    ],
+    "fw": [
+     25000,
+     2
+    ],
+    "wt": [
+     650,
+     3
+    ],
+    "cf": [
+     12500,
+     0
+    ],
+    "br": [
+     5000,
+     0
+    ],
+    "hy": [
+     10000,
+     0
+    ],
+    "sm": [
+     5000,
+     0
+    ]
+   },
+   "bat": [
+    89800,
+    "VENTED, 22 lanes, 3 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 43,
+    "plasma": 46,
+    "graphene": 48
+   }
+  },
+  {
+   "id": "dualtron-thunder-3",
+   "name": "Dualtron Thunder 3",
+   "kind": "scooter",
+   "price": 250000,
+   "robux": null,
+   "stock": 110,
+   "parts": 150,
+   "best": 177,
+   "plasma": 180,
+   "graphene": 182,
+   "volt": 72,
+   "ah": 40.0,
+   "range": "125-170",
+   "hill": 35,
+   "motors": 2,
+   "kg": 51.0,
+   "pull": 16,
+   "up": {
+    "s1": [
+     5000,
+     6
+    ],
+    "s2": [
+     12500,
+     8
+    ],
+    "s3": [
+     20000,
+     7
+    ],
+    "hd": [
+     18750,
+     2
+    ],
+    "vesc": [
+     3250,
+     6
+    ],
+    "hc": [
+     7500,
+     3
+    ],
+    "rw": [
+     22500,
+     3
+    ],
+    "fw": [
+     25000,
+     2
+    ],
+    "wt": [
+     650,
+     3
+    ],
+    "cf": [
+     12500,
+     0
+    ],
+    "br": [
+     5000,
+     0
+    ],
+    "hy": [
+     10000,
+     0
+    ],
+    "sm": [
+     5000,
+     0
+    ]
+   },
+   "bat": [
+    101600,
+    "MONSTER, 24 lanes, 3 SOLID STATE each"
+   ],
+   "cells": {
+    "cash": 50,
+    "plasma": 53,
+    "graphene": 55
+   }
+  },
+  {
+   "id": "tuttio-soleil01",
+   "name": "Tuttio Soleil01",
+   "kind": "ebike",
+   "price": null,
+   "how": "799 Robux, until 1 January 2027 00:00 UTC",
+   "robux": 799,
+   "stock": 85,
+   "parts": 125,
+   "best": 145,
+   "plasma": 148,
+   "graphene": 150,
+   "volt": 48,
+   "ah": 21.0,
+   "range": "58-72",
+   "hill": 15,
+   "motors": 1,
+   "kg": 47.6,
+   "pull": 16,
+   "up": {
+    "s1": [
+     4250,
+     7
+    ],
+    "s2": [
+     10500,
+     11
+    ],
+    "s3": [
+     16750,
+     8
+    ],
+    "hd": [
+     15750,
+     3
+    ],
+    "vesc": [
+     2750,
+     7
+    ],
+    "hc": [
+     6250,
+     4
+    ],
+    "rw": [
+     19000,
+     4
+    ],
+    "fw": [
+     21000,
+     3
+    ],
+    "wt": [
+     550,
+     4
+    ],
+    "cf": [
+     10500,
+     0
+    ],
+    "br": [
+     4250,
+     0
+    ],
+    "hy": [
+     8500,
+     0
+    ],
+    "sm": [
+     4250,
+     0
+    ]
+   },
+   "off": 11,
+   "bat": [
+    47920,
+    "LONG, 17 lanes"
+   ],
+   "cells": {
+    "cash": 38,
+    "plasma": 41,
+    "graphene": 43
+   }
+  },
+  {
+   "id": "yozma-in-10",
+   "name": "Yozma IN 10",
+   "kind": "ebike",
+   "price": null,
+   "how": "Door 21 of the Christmas calendar",
+   "robux": null,
+   "stock": 94,
+   "parts": 138,
+   "best": 158,
+   "plasma": 161,
+   "graphene": 163,
+   "volt": 48,
+   "ah": 23.4,
+   "range": "64-79",
+   "hill": 15,
+   "motors": 1,
+   "kg": 47.6,
+   "pull": 17,
+   "up": {
+    "s1": [
+     5000,
+     7
+    ],
+    "s2": [
+     12500,
+     12
+    ],
+    "s3": [
+     20000,
+     9
+    ],
+    "hd": [
+     18750,
+     3
+    ],
+    "vesc": [
+     3250,
+     7
+    ],
+    "hc": [
+     7500,
+     4
+    ],
+    "rw": [
+     22500,
+     4
+    ],
+    "fw": [
+     25000,
+     3
+    ],
+    "wt": [
+     650,
+     4
+    ],
+    "cf": [
+     12500,
+     0
+    ],
+    "br": [
+     5000,
+     0
+    ],
+    "hy": [
+     10000,
+     0
+    ],
+    "sm": [
+     5000,
+     0
+    ]
+   },
+   "off": 9,
+   "bat": [
+    50640,
+    "LONG, 17 lanes"
+   ],
+   "cells": {
+    "cash": 42,
+    "plasma": 45,
+    "graphene": 47
+   }
+  },
+  {
+   "id": "ironside-29",
+   "name": "Ironside 29",
+   "kind": "pedal",
+   "price": null,
+   "how": "Level 25 of the Pedal Pass",
+   "robux": null,
+   "stock": 32,
+   "parts": 32,
+   "best": 100,
+   "volt": 72,
+   "ah": null,
+   "range": null,
+   "hill": null,
+   "motors": 0,
+   "kg": 30.0
+  }
+ ]
+}
