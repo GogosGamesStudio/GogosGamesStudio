@@ -1,307 +1,206 @@
-#!/usr/bin/env python3
-"""Builds the public site from the repo files and the saved numbers.
-
-Run:  python3 tools/build.py <repo folder> <store folder> <output folder>
-Output: the homepage and static files, /vehicle-games/, /game/<id>/, /lookup/, /badge/<id>.svg,
-/data/*.json for the pages' scripts, sitemap.xml and 404.html.
-"""
-import hashlib, html, json, os, re, shutil, sys, time
-
-STATIC = ['index.html', 'CNAME', 'robots.txt', 'googlec459b890c8eb9618.html']
-SITE = 'https://gogosgames.com'
-
-
-def load(path, default):
+# Builds gogosgames.com:  python3 build.py <source folder> <output folder> [api address]
+# Needs nothing but Python. Fresh numbers come from our own server, then straight from Roblox, then data/last.json.
+import json,os,re,sys,html,shutil,hashlib,datetime,urllib.request
+SRC,OUT=sys.argv[1:3]; API=sys.argv[3] if len(sys.argv)>3 else 'https://api.gogosgames.com'; SITE='https://gogosgames.com'
+sys.path.insert(0,os.path.join(SRC,'tools')); from content import HELP,CONTROLS
+J=lambda n:json.load(open(f'{SRC}/data/{n}.json',encoding='utf8')); e=lambda s:html.escape(str(s),quote=True)
+VD=J('vehicles'); V=VD['vehicles']; GM=J('game'); GAMES=J('charts')['games']; RULES=J('rules'); SEED=J('seed'); NOW=datetime.datetime.now(datetime.timezone.utc)
+KUK,AUS,ABL=10634461028,10199327179,10358585896; OWN=(KUK,AUS,ABL)
+PLAY={KUK:71704434889758,AUS:70564797343878,ABL:138533716930160}; DISCORD='https://discord.gg/aMeHCyU3GR'; GROUP='https://www.roblox.com/communities/131765466'
+play=lambda i:f'https://www.roblox.com/games/{PLAY[i]}'
+for v in V:
+    v['img']=os.path.exists(f"{SRC}/img/v/{v['id']}.webp")
+    if v['id'] in GM.get('how',{}): v['how']=GM['how'][v['id']]
+# ---------- numbers ----------
+def get(u,t=15):
+    r=urllib.request.Request(u,headers={'User-Agent':'gogosgames-site/2','Accept':'application/json'}); return json.load(urllib.request.urlopen(r,timeout=t))
+def fresh():
+    last=J('last') if os.path.exists(f'{SRC}/data/last.json') else {'at':0,'g':{}}
+    if API.startswith('https:'):
+        try:
+            d=get(API+'/v1/live')
+            if d['g'].get(str(KUK)): print('numbers from our server'); return d
+        except Exception as x: print('own server:',x)
     try:
-        with open(path, encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return default
-
-
-def write(path, text):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(text)
-
-
-def wjson(path, data):
-    write(path, json.dumps(data, separators=(',', ':'), ensure_ascii=False))
-
-
-e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
-
-EMOJI = re.compile('[\U0001F000-\U0001FAFF\U0001F1E6-\U0001F1FF☀-➿⬀-⯿←-⇿⌀-⏿'
-                   '■-◿️‍⃣〰〽㊗㊙™®©✅❌]')
-
-
-def clean_name(name):
-    """Roblox titles carry emoji and [UPDATE] tags. The board shows the plain name."""
-    raw = EMOJI.sub('', str(name or ''))
-    s = re.sub(r'[\[\(\{][^\]\)\}]{0,40}[\]\)\}]', ' ', raw)
-    s = re.sub(r'\s+', ' ', s).strip(' -|:~,.;!')
-    if len(re.sub(r'[^\w]', '', s)) < 2:
-        s = re.sub(r'[\[\]\(\)\{\}]', ' ', raw)
-        s = re.sub(r'\s+', ' ', s).strip(' -|:~,.;')
-    return s or 'Untitled game'
-
-
-def slug_words(s):
-    return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')[:60] or 'game'
-
-
-def fmt(n):
+        ids=list(dict.fromkeys(list(OWN)+[x['id'] for x in GAMES])); g=dict(last['g']); n=0
+        for k in range(0,len(ids),50):
+            q=','.join(map(str,ids[k:k+50])); a=get('https://games.roblox.com/v1/games?universeIds='+q)['data']; b={x['id']:x for x in get('https://games.roblox.com/v1/games/votes?universeIds='+q)['data']}
+            for x in a: w=b.get(x['id'],{}); o=g.get(str(x['id']),[0]*8); g[str(x['id'])]=[x['playing'] or 0,x['visits'] or 0,x['favoritedCount'] or 0,w.get('upVotes',0),w.get('downVotes',0),int(datetime.datetime.fromisoformat(re.sub(r'\.\d+','',x['updated']).replace('Z','+00:00')).timestamp()),o[6] if len(o)>6 else None,None]; n+=1
+        last.update(g=g,at=int(NOW.timestamp())); print('numbers straight from Roblox:',n)
+    except Exception as x: print('Roblox:',x)
     try:
-        return '{:,}'.format(int(round(n)))
-    except (TypeError, ValueError):
-        return '-'
-
-
-def compact(n):
-    if n is None:
-        return '-'
-    a = abs(n)
-    f = lambda v, u: ('%.1f' % v).rstrip('0').rstrip('.') + u
-    if a >= 1e9:
-        return f(n / 1e9, 'B')
-    if a >= 1e6:
-        return f(n / 1e6, 'M')
-    if a >= 1e4:
-        return f(n / 1e3, 'K')
-    return fmt(n)
-
-
-def mean(xs):
-    return sum(xs) / len(xs) if xs else None
-
-
-def trend(points, now, span):
-    """Average of the last `span` seconds against the span before it. None until both have data."""
-    cur = [v for t, v in points if t >= now - span]
-    prev = [(t, v) for t, v in points if now - 2 * span <= t < now - span]
-    if len(cur) < 4 or len(prev) < 4 or prev[0][0] > now - 1.5 * span:
-        return None
-    a, b = mean(cur), mean([v for _, v in prev])
-    if not b or b < 5:
-        return None
-    return round((a - b) / b, 4)
-
-
-def day_text(ts):
-    return time.strftime('%d %b %Y', time.gmtime(ts)).lstrip('0') if ts else '-'
-
-
-def iso_day(s):
-    m = re.match(r'(\d{4})-(\d\d)-(\d\d)', s or '')
-    if not m:
-        return '-'
-    months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
-    return '%d %s %s' % (int(m.group(3)), months[int(m.group(2)) - 1], m.group(1))
-
-
-def badge_svg(label, value):
-    w = lambda s: int(sum(7.2 if c.isdigit() else 3.9 if c == ' ' else 4.2 if c in ',.' else 6.9 for c in s) + 14)
-    lw, vw = w(label), w(value)
-    tw = lw + vw
-    t = e(label + ': ' + value)
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="20" role="img" aria-label="%s"><title>%s</title>'
-            '<linearGradient id="s" x2="0" y2="100%%"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-opacity=".12"/></linearGradient>'
-            '<clipPath id="r"><rect width="%d" height="20" rx="4" fill="#fff"/></clipPath><g clip-path="url(#r)">'
-            '<rect width="%d" height="20" fill="#1c1b2b"/><rect x="%d" width="%d" height="20" fill="#16a864"/><rect width="%d" height="20" fill="url(#s)"/></g>'
-            '<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">'
-            '<text x="%.1f" y="14">%s</text><text x="%.1f" y="14" font-weight="bold">%s</text></g></svg>'
-            % (tw, t, t, tw, lw, lw, vw, tw, lw / 2, e(label), lw + vw / 2, e(value)))
-
-
-NAV = '''<header class="nav stuck" id="nav"><div class="wrap"><div class="nav-in">
-<a class="logo" href="/" aria-label="Gogos Games home"><span class="logo-mark" aria-hidden="true">G</span><span class="logo-txt">Gogos Games</span></a>
-<nav class="nav-links" aria-label="Pages"><a href="/#games">Our games</a><a href="/vehicle-games/"%s>Vehicle games</a><a href="/lookup/"%s>Look up a game</a><a href="/#community">Community</a></nav>
-<div class="nav-right"><a class="btn sm" href="/lookup/" aria-label="Look up a game"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4" stroke-linecap="round"/></svg><span class="lbl">Look up</span></a>
-<a class="btn discord sm" href="https://discord.gg/aMeHCyU3GR" target="_blank" rel="noopener">Discord</a></div>
-</div></div></header>'''
-FOOT = '''<footer><div class="wrap foot-in">
-<span>&copy; %s Gogos Games Studios. Numbers from Roblox&rsquo;s public game pages. Not affiliated with Roblox Corporation.</span>
-<nav aria-label="Elsewhere"><a href="/">Home</a><a href="/vehicle-games/">Vehicle games</a><a href="/lookup/">Look up a game</a><a href="https://discord.gg/aMeHCyU3GR" target="_blank" rel="noopener">Discord</a></nav>
-</div></footer>'''
-HEAD = '''<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0e1013">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://tr.rbxcdn.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/stats.css?v={{V}}">
-<link rel="stylesheet" href="/assets/theme.css?v={{V}}">'''
-BG = '<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="gridlines" aria-hidden="true"></div>'
-
-
-def fill(tpl, values):
-    for k, v in values.items():
-        tpl = tpl.replace('{{%s}}' % k, str(v))
-    left = re.findall(r'\{\{[A-Z_0-9]+\}\}', tpl)
-    if left:
-        raise SystemExit('template value missing: %s' % ', '.join(sorted(set(left))))
-    return tpl
-
-
-def icon_html(g, size, cls='ic'):
-    if g.get('i'):
-        return '<img class="%s" src="%s" alt="" width="%d" height="%d" loading="lazy">' % (cls, e(g['i']), size, size)
-    letters = ''.join(w[0] for w in re.sub(r'[^\w ]', '', g['n']).split()[:2]).upper() or 'G'
-    return '<span class="%s ph" style="width:%dpx;height:%dpx">%s</span>' % (cls, size, size, e(letters))
-
-
-def trend_html(t):
-    if t is None:
-        return '<span class="tr flat">new</span>'
-    p = round(t * 100)
-    if p == 0:
-        return '<span class="tr flat">0%</span>'
-    return '<span class="tr %s">%s%d%%</span>' % ('up' if p > 0 else 'down', '+' if p > 0 else '', p)
-
-
-def row_html(g, rank, cats):
-    rating = '%d%%' % round(g['r'] * 100) if g.get('r') is not None else '-'
-    return ('<a class="brow%s" href="/game/%d/" data-id="%d"><span class="rk">%d</span>'
-            '<span class="nm">%s<span class="tx"><b>%s</b><small>%s</small></span></span>'
-            '<span class="ct"><span class="cat c-%s">%s</span></span><span class="pl"><b>%s</b><small>playing</small></span>'
-            '<span class="td">%s</span><span class="rt">%s</span><span class="vs">%s</span></a>'
-            % (' own' if g.get('own') else '', g['id'], g['id'], rank, icon_html(g, 44), e(g['n']), e(g['c'] or 'Unknown creator'), g['k'], e(cats[g['k']]),
-               fmt(g['p']), trend_html(g.get('t1')), rating, compact(g['v'])))
-
-
-def main():
-    src, store, out = sys.argv[1:4]
-    now = int(time.time())
-    cfg = load(os.path.join(src, 'tools', 'config.json'), {})
-    cats = {k: v['label'] for k, v in cfg['categories'].items()}
-    own = set(cfg.get('own', []))
-    games = load(os.path.join(store, 'games.json'), {})
-    events = load(os.path.join(store, 'events.json'), [])
-    meta = load(os.path.join(store, 'meta.json'), {})
-    if os.path.isdir(out):
-        shutil.rmtree(out)
-    os.makedirs(out)
-
-    # static files
-    for f in STATIC:
-        if os.path.exists(os.path.join(src, f)):
-            shutil.copy(os.path.join(src, f), os.path.join(out, f))
-    shutil.copytree(os.path.join(src, 'assets'), os.path.join(out, 'assets'))
-    ver = hashlib.sha1(b''.join(open(os.path.join(src, 'assets', f), 'rb').read() for f in sorted(os.listdir(os.path.join(src, 'assets'))))).hexdigest()[:8]
-    head = HEAD.replace('{{V}}', ver)
-    home = os.path.join(out, 'index.html')
-    if os.path.exists(home):
-        s = open(home, encoding='utf-8').read().replace('/assets/theme.css?v=dev', '/assets/theme.css?v=' + ver)
-        open(home, 'w', encoding='utf-8', newline='\n').write(s)
-    year = time.strftime('%Y', time.gmtime(now))
-    tpl = lambda name: open(os.path.join(src, 'pages', name), encoding='utf-8').read()
-    common = lambda active: {'HEAD': head, 'BG': BG, 'V': ver, 'FOOT': FOOT % year,
-                             'NAV': NAV % (' class="cur"' if active == 'board' else '', ' class="cur"' if active == 'lookup' else '')}
-
-    # every game: numbers for the board and its own history file
-    board, hists = [], {}
-    for sid, g in games.items():
-        h = load(os.path.join(store, 'hist', sid + '.json'), {})
-        r = h.get('r') or []
-        if not r:
-            continue
-        hists[sid] = h
-        hourly = [(b[0] * 3600, b[1] / b[2]) for b in h.get('h', []) if b[2]]
-        up, down = g.get('up', 0), g.get('down', 0)
-        last24 = [v for t, v in r if t >= now - 86400]
-        board.append({
-            'id': g['id'], 'n': clean_name(g.get('name')), 'c': re.sub(r'\s+', ' ', EMOJI.sub('', g.get('creator', ''))).strip(), 'k': g.get('cat', 'car'),
-            'p': g.get('playing', 0), 'pk': max(last24) if last24 else g.get('playing', 0),
-            't1': trend(r, now, 86400), 't7': trend(hourly, now, 7 * 86400),
-            'r': round(up / (up + down), 4) if up + down >= 20 else None, 'up': up, 'dn': down,
-            'v': g.get('visits', 0), 'f': g.get('favs', 0), 'u': g.get('updated'), 'cr': g.get('created'),
-            'm': g.get('max', 0), 'i': g.get('icon'), 'th': g.get('thumb'), 'pl': g.get('place'),
-            'fs': g.get('firstSeen', now), 'pa': g.get('peak', 0), 'pat': g.get('peakAt', 0),
-            'own': g['id'] in own,
-        })
-    board.sort(key=lambda x: -x['p'])
-    by_cat = {}
-    for i, g in enumerate(board):
-        g['ra'] = i + 1
-        lst = by_cat.setdefault(g['k'], [])
-        lst.append(g)
-        g['rc'] = len(lst)
-    totals = {k: sum(g['p'] for g in by_cat.get(k, [])) for k in cats}
-    totals['all'] = sum(totals.values())
-    stamp = meta.get('lastRun', now)
-    public = [{k: v for k, v in g.items() if k not in ('th',)} for g in board]
-    wjson(os.path.join(out, 'data', 'board.json'), {'at': stamp, 'cats': cats, 'order': cfg.get('order'), 'totals': totals, 'games': public})
-
-    for sid, h in hists.items():
-        wjson(os.path.join(out, 'data', 'g', sid + '.json'), {
-            'r': h.get('r', []),
-            'h': [[b[0], round(b[1] / b[2]), b[3]] for b in h.get('h', []) if b[2]],
-            'd': [[b[0], round(b[1] / b[2]), b[3]] + b[4:8] for b in h.get('d', []) if b[2]]})
-    for k in ['all'] + list(cats):
-        h = load(os.path.join(store, 'hist', '_' + k + '.json'), {})
-        wjson(os.path.join(out, 'data', 'g', '_' + k + '.json'), {
-            'r': h.get('r', []), 'h': [[b[0], round(b[1] / b[2]), b[3]] for b in h.get('h', []) if b[2]], 'd': []})
-
-    names = {str(g['id']): g for g in board}
-    ev = []
-    for x in sorted(events, key=lambda e: e['t'], reverse=True):
-        g = names.get(str(x['id']))
-        if g:
-            ev.append({'t': x['t'], 'id': x['id'], 'type': x['type'], 'v': x.get('v', 0), 'n': g['n'], 'i': g.get('i'), 'k': g['k']})
-        if len(ev) >= 40:
-            break
-    wjson(os.path.join(out, 'data', 'events.json'), ev)
-
-    # badges
-    for g in board:
-        write(os.path.join(out, 'badge', '%d.svg' % g['id']), badge_svg('playing now', fmt(g['p'])))
-
-    # the board page
-    tiles = ''.join('<button class="cat-tile glass" type="button" data-cat="%s"><span class="k">%s</span><b class="v">%s</b><small>%d games</small></button>'
-                    % (k, e(lbl), fmt(totals[k]), len(board) if k == 'all' else len(by_cat.get(k, []))) for k, lbl in [('all', 'All vehicle games')] + [(k, cats[k]) for k in cfg['order']])
-    evh = ''.join(event_html(x, now) for x in ev[:12]) or '<p class="muted">Nothing yet. Updates and new records show up here as they happen.</p>'
-    desc = ('%s people are playing vehicle games on Roblox right now. See every scooter, bike, motorbike and car game ranked by live players, with history and ratings.'
-            % fmt(totals['all']))
-    write(os.path.join(out, 'vehicle-games', 'index.html'), fill(tpl('board.html'), dict(common('board'), **{
-        'DESC': e(desc), 'TILES': tiles, 'ROWS': ''.join(row_html(g, i + 1, cats) for i, g in enumerate(board)),
-        'COUNT': len(board), 'EVENTS': evh, 'UPDATED': time.strftime('%d %b %Y, %H:%M UTC', time.gmtime(stamp))})))
-
-    # one page per game
-    gt = tpl('game.html')
-    for g in board:
-        same = [x for x in by_cat[g['k']] if x['id'] != g['id']][:6]
-        sim = ''.join('<a class="sim glass" href="/game/%d/">%s<span><b>%s</b><small>%s playing</small></span></a>' % (x['id'], icon_html(x, 48), e(x['n']), fmt(x['p'])) for x in same)
-        rating = '%d%%' % round(g['r'] * 100) if g.get('r') is not None else '-'
-        about = re.sub(r'[ \t]+', ' ', EMOJI.sub('', games[str(g['id'])].get('desc', ''))).strip()
-        name = g['n']
-        desc = '%s has %s players right now. Live player count, peak players, visits, rating and player history for the Roblox game by %s.' % (name, fmt(g['p']), g['c'] or 'its creator')
-        write(os.path.join(out, 'game', str(g['id']), 'index.html'), fill(gt, dict(common('game'), **{
-            'ID': g['id'], 'NAME': e(name), 'DESC': e(desc), 'CREATOR': e(g['c'] or 'Unknown creator'), 'CAT': g['k'], 'CATLABEL': e(cats[g['k']]),
-            'ICON': icon_html(g, 96, 'gh-ic'), 'THUMB': e(g.get('th') or g.get('i') or ''), 'OGIMG': e(g.get('th') or g.get('i') or ''),
-            'PLACE': g.get('pl') or '', 'PLAYING': fmt(g['p']), 'PEAK24': fmt(g['pk']), 'PEAKALL': fmt(g['pa']), 'PEAKAT': day_text(g['pat']),
-            'VISITS': compact(g['v']), 'VISITSFULL': fmt(g['v']), 'FAVS': compact(g['f']), 'FAVSFULL': fmt(g['f']), 'RATING': rating,
-            'VOTES': '%s up, %s down' % (fmt(g['up']), fmt(g['dn'])), 'UPDATED': iso_day(g['u']), 'CREATED': iso_day(g['cr']),
-            'MAX': g['m'] or '-', 'RANKALL': g['ra'], 'RANKCAT': g['rc'], 'TOTAL': len(board), 'CATCOUNT': len(by_cat[g['k']]),
-            'TRACKED': day_text(g['fs']), 'SIMILAR': sim or '<p class="muted">No other games in this group yet.</p>',
-            'ABOUT': e(about) if about else 'The creator has not written a description.',
-            'URL': '%s/game/%d/' % (SITE, g['id']), 'SLUG': slug_words(name), 'OWN': 'true' if g['own'] else 'false'})))
-
-    write(os.path.join(out, 'lookup', 'index.html'), fill(tpl('lookup.html'), common('lookup')))
-    write(os.path.join(out, '404.html'), fill(tpl('404.html'), common('')))
-
-    urls = [SITE + '/', SITE + '/vehicle-games/', SITE + '/lookup/'] + ['%s/game/%d/' % (SITE, g['id']) for g in board]
-    lastmod = time.strftime('%Y-%m-%d', time.gmtime(now))
-    write(os.path.join(out, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + ''.join('  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (u, lastmod) for u in urls) + '</urlset>\n')
-    print('Built %d game pages, %d players on the board, version %s' % (len(board), totals['all'], ver))
-
-
-def event_html(x, now):
-    s = now - x['t']
-    when = 'just now' if s < 120 else '%d min ago' % (s // 60) if s < 3600 else '%d h ago' % (s // 3600) if s < 86400 else '%d days ago' % (s // 86400)
-    what = {'update': 'was updated', 'record': 'hit a new record: %s playing' % fmt(x['v']), 'new': 'joined the board'}.get(x['type'], '')
-    ic = '<img src="%s" alt="" width="36" height="36" loading="lazy">' % e(x['i']) if x.get('i') else '<span class="ph" style="width:36px;height:36px"></span>'
-    return '<a class="ev" href="/game/%d/">%s<span><b>%s</b> %s<small>%s</small></span></a>' % (x['id'], ic, e(x['n']), what, when)
-
-
-if __name__ == '__main__':
-    main()
+        E=get(f'https://apis.roblox.com/virtual-events/v1/universes/{KUK}/virtual-events?limit=50')['data']; ev=[]; m={}
+        for x in E:
+            t=(x.get('thumbnails') or [{}])[0].get('mediaId'); ts=lambda s:int(datetime.datetime.fromisoformat(re.sub(r'\.\d+','',s).replace('Z','+00:00')).timestamp())
+            ev.append(dict(i=str(x['id']),n=x.get('displayTitle') or x['title'],a=ts(x['eventTime']['startUtc']),b=ts(x['eventTime']['endUtc']),t=t,s=x.get('displaySubtitle') or x.get('subtitle') or ''))
+        ids=[str(x['t']) for x in ev if x['t']]
+        for y in get('https://thumbnails.roblox.com/v1/assets?size=768x432&format=Webp&assetIds='+','.join(ids))['data']: m[y['targetId']]=y['imageUrl']
+        for x in ev: x['img']=m.get(x.pop('t'))
+        last['ev']=ev; print('events:',len(ev))
+    except Exception as x: print('events:',x)
+    try: d=get('https://discord.com/api/v10/invites/aMeHCyU3GR?with_counts=true'); last['dc']=[d['approximate_member_count'],d['approximate_presence_count']]
+    except Exception as x: print('discord:',x)
+    try: last['grp']=get('https://groups.roblox.com/v1/groups/131765466')['memberCount']
+    except Exception as x: print('group:',x)
+    return last
+E2=re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]')
+L=fresh(); G=L['g']
+for x in L.get('ev',[]): x['n']=E2.sub('',x['n']).strip()
+last_out={k:L[k] for k in ('at','g','ev','dc','grp') if k in L}
+if '--save' in sys.argv: json.dump(last_out,open(f'{SRC}/data/last.json','w',encoding='utf8'),ensure_ascii=False)
+num=lambda n:f'{round(n):,}'
+def short(n):
+    f=lambda x,u:re.sub(r'\.0$','',f'{x:.1f}')+u
+    return f(n/1e9,'B') if n>=1e9 else f(n/1e6,'M') if n>=1e6 else f(n/1e3,'K') if n>=1e4 else num(n)
+cash=lambda n:'$'+num(n); own=lambda i:G.get(str(i)) or [0]*8
+day=lambda t:datetime.datetime.fromtimestamp(t,datetime.timezone.utc).strftime('%d %B %Y').lstrip('0')
+stamp=f"Saved {day(L['at'])}" if L.get('at') else ''
+# ---------- pieces ----------
+IC={'search':'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>','menu':'<path d="M3.5 7h17M3.5 12h17M3.5 17h17"/>','x':'<path d="m5.5 5.5 13 13m0-13-13 13"/>','home':'<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/>','garage':'<circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h6.5L17 5h-3"/>','today':'<path d="M4.5 6h15v14h-15zM4.5 10.5h15M8.5 3.5v4M15.5 3.5v4"/>','arcade':'<path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 3.6l.9 4.4a2.6 2.6 0 0 1-4.6 2.1L15.5 15h-7l-1.7 2.6a2.6 2.6 0 0 1-4.6-2.1l.9-4.4a4.5 4.5 0 0 1 4.4-3.6zM8.5 9.8v3M7 11.3h3M15.5 11.3h.01"/>','charts':'<path d="M4 20V4M4 20h16M8.5 16v-4M13 16V8M17.5 16V6"/>'}
+ic=lambda n:f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{IC[n]}</svg>'
+LOGO='<path fill="#fff" d="M390 189H829L661 306H439L317 440 302 594 379 678H541L347 825 171 625 189 398zM504 443H837L614 535H428z"/><path fill="#1f6bff" d="M838 447 622 807 449 822 541 739 675 534z"/>'
+MARK=f'<svg viewBox="150 170 710 672" aria-hidden="true">{LOGO}</svg>'
+NAV=[('Garage','/garage/','garage'),('Today','/today/','today'),('Arcade','/arcade/','arcade'),('Charts','/charts/','charts'),('News','/news/','news'),('Help','/help/','help')]
+def asset(p):
+    b=open(f'{SRC}/{p}','rb').read() if os.path.exists(f'{SRC}/{p}') else EXTRA[p].encode(); return f'/{p}?v={hashlib.sha1(b).hexdigest()[:8]}'
+UP='id name kind price how stock parts best cells up off bat plasma graphene volt ah range hill motors kg pull img'.split()
+EXTRA={'js/veh.js':'window.VEH='+json.dumps([{k:v[k] for k in UP if v.get(k) is not None} for v in V],ensure_ascii=False,separators=(',',':'))+';',
+ 'js/games.js':'window.GAMES='+json.dumps([dict(id=x['id'],k=x['k'],n=x['n'],by=x['by'],ic=x['ic'],s=G.get(str(x['id'])) or x['s']+[None,None],**({'own':1} if x['id'] in OWN else {})) for x in GAMES],ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';'}
+URLS=[]
+def page(path,name,title,desc,body,js=(),head='',nav='',img=None,index=True,crumbs=None):
+    if index: URLS.append(path)
+    u=SITE+path; img=img or SITE+'/img/og.jpg'; on=lambda h:' class="on"' if h==nav else ''
+    ld=''
+    if crumbs: ld='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':SITE+p} for i,(n,p) in enumerate(crumbs)]},ensure_ascii=False).replace('</','<\\/')+'</script>'
+    links=''.join(f'<a href="{h}"{on(h)}>{t}</a>' for t,h,_ in NAV); big=''.join(f'<a class="big" href="{h}">{t}</a>' for t,h in [('Home','/')]+[(t,h) for t,h,_ in NAV]+[('Discord rules','/rules/')])
+    tabs=''.join(f'<a href="{h}"{on(h)}>{ic(i)}{t}</a>' for t,h,i in [('Home','/','home'),('Garage','/garage/','garage'),('Today','/today/','today'),('Arcade','/arcade/','arcade'),('Charts','/charts/','charts')])
+    t=f'''<!doctype html>
+<html lang="en" data-page="{name}" data-api="{API}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}">{'' if index else '<meta name="robots" content="noindex">'}
+<link rel="canonical" href="{u}"><meta property="og:type" content="website"><meta property="og:site_name" content="Gogos Games"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{u}"><meta property="og:image" content="{e(img)}"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0c0f"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/icon-192.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<link rel="stylesheet" href="{asset('css/site.css')}">{ld}{head}</head>
+<body><a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="in"><a class="logo" href="/">{MARK}Gogos Games</a><nav class="nav" aria-label="Main">{links}</nav><div class="tools"><button class="ib" type="button" data-find aria-label="Search">{ic('search')}</button><a class="btn sm" href="{play(KUK)}" target="_blank" rel="noopener">Play</a><button class="ib burger" type="button" data-menu aria-label="Menu">{ic('menu')}</button></div></div></header>
+<main id="main">{body}</main>
+<footer><div class="in"><div><a class="logo" href="/">{MARK}Gogos Games</a><p>We make scooter and bike games on Roblox. Not affiliated with Roblox Corporation. KuKirin, Dualtron, Tuttio, Yozma and Ausom are names of their owners.</p></div>
+<div><h3>Play</h3><a href="{play(KUK)}" target="_blank" rel="noopener">Drive A KuKirin</a><a href="{play(AUS)}" target="_blank" rel="noopener">Ausom Scooter World</a><a href="{play(ABL)}" target="_blank" rel="noopener">Awesome Bike Life</a></div>
+<div><h3>Tools</h3><a href="/garage/">Garage and tuning</a><a href="/garage/compare/">Compare vehicles</a><a href="/today/">Codes and quests</a><a href="/arcade/">Arcade</a><a href="/charts/">Scooter and bike charts</a></div>
+<div><h3>Gogos Games</h3><a href="{DISCORD}" target="_blank" rel="noopener">Discord</a><a href="{GROUP}" target="_blank" rel="noopener">Roblox group</a><a href="/help/">Help</a><a href="/rules/">Discord rules</a><a href="/privacy/">Privacy</a></div></div></footer>
+<nav class="tabs" aria-label="Shortcuts">{tabs}</nav>
+<div id="menu" class="sheet" hidden><div class="bar"><a class="logo" href="/">{MARK}Gogos Games</a><button class="ib" type="button" data-close aria-label="Close the menu">{ic('x')}</button></div>{big}</div>
+<dialog id="find" class="find" aria-label="Search"><div class="bar"><input type="search" placeholder="Search vehicles, games and answers" aria-label="Search" autocomplete="off"><button class="ib" type="button" data-close aria-label="Close the search">{ic('x')}</button></div><ul></ul><p hidden>Nothing found. Try a vehicle name like G4, or a word like wheelie.</p></dialog>
+{''.join(f'<script defer src="{asset(x)}"></script>' for x in ['js/core.js',*js])}</body></html>'''
+    f=OUT+path+('index.html' if path.endswith('/') else ''); os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf8',newline='\n').write(t)
+pic=lambda v,eager=0:f'<img src="/img/v/{v["id"]}.webp" alt="{e(v["name"])}" width="1280" height="1040"{"" if eager else " loading=\"lazy\""}>' if v['img'] else f'<span><span class="n" data-kmh="{v["best"]}">{v["best"]}</span><small><span data-unit>km/h</span> tuned</small></span>'
+price=lambda v:'Free' if v['price']==0 else cash(v['price']) if v['price'] else v['how']
+card=lambda v:f'<a class="veh" href="/garage/{v["id"]}/"><span class="pic">{pic(v)}</span><h3>{e(v["name"])}</h3><span class="row"><span>{"Special" if v["price"] is None else price(v)}</span><b><span data-kmh="{v["stock"]}">{v["stock"]}</span> to <span data-kmh="{v["best"]}">{v["best"]}</span> <span data-unit>km/h</span></b></span><span class="speed" aria-hidden="true"><u style="width:{v["best"]/1.82:.1f}%"></u><i style="width:{v["stock"]/1.82:.1f}%"></i></span></a>'
+codes=lambda n,t=0:f'<div data-codes="{n}"{" data-ticks" if t else ""}>'+''.join(f'<div class="code"><b>{e(c[0])}</b><span>{e(c[1])}</span><button class="copy" type="button" data-copy="{e(c[0])}">Copy</button>'+(f'<label class="small"><input type="checkbox" data-code="{e(c[0])}"> Used</label>' if t else '')+'</div>' for c in GM['codes'][:n])+'</div>'
+units='<span class="seg" role="group" aria-label="Units"><button type="button" data-setunit="kmh" aria-pressed="true">km/h</button><button type="button" data-setunit="mph" aria-pressed="false">mph</button></span>'
+PAST=sorted([x for x in L.get('ev',[]) if x['a']<=NOW.timestamp()],key=lambda x:-x['a']); NEXT=sorted([x for x in L.get('ev',[]) if x['b']>NOW.timestamp()],key=lambda x:x['a'])[:1]
+news=lambda P:''.join(f'<a href="https://www.roblox.com/events/{e(x["i"])}" target="_blank" rel="noopener"><img src="{e(x.get("img") or "/img/hero-960.webp")}" alt="" width="768" height="432" loading="lazy"><h3>{e(E2.sub("",x["n"]).strip())}</h3><time>{day(x["a"])}</time></a>' for x in P)
+event=lambda tag='div':f'''<{tag} data-event{"" if NEXT else " hidden"}><h3>Next event</h3><div class="big num" data-ewhen data-until="{datetime.datetime.fromtimestamp(NEXT[0]["a"],datetime.timezone.utc).isoformat() if NEXT else ""}" data-over="Live now">Soon</div><p style="margin:8px 0 0"><b data-ename>{e(NEXT[0]["n"]) if NEXT else ""}</b><br><span class="mut" data-edate></span></p><a class="more" href="https://www.roblox.com/events/{e(NEXT[0]["i"]) if NEXT else ""}" target="_blank" rel="noopener">Follow it on Roblox</a></{tag}><{tag} data-noevent{" hidden" if NEXT else ""}><h3>Next event</h3><p class="mut">No event is planned right now. New ones show up here first.</p><a class="more" href="{DISCORD}" target="_blank" rel="noopener">Get pinged in the Discord</a></{tag}>'''
+join=lambda:f'<section class="blue"><div class="in band tight join"><div><h2>Join <span data-live="members">{num(L.get("dc",[0,0])[0])}</span> riders in the Discord</h2><p>New codes, update news, bug reports and applications to become a tester.</p></div><a class="btn white" href="{DISCORD}" target="_blank" rel="noopener">Join the Discord</a></div></section>' if L.get('dc') else ''
+# ---------- home ----------
+k=own(KUK); rate=round(k[3]/max(1,k[3]+k[4])*100); withpic=[v for v in V if v['img']]
+gm=lambda i,t,im,d:f'<article class="gm"><a href="{play(i)}" target="_blank" rel="noopener"><img src="/img/{im}.webp" alt="{t}" width="768" height="432" loading="lazy"></a><h3>{t}</h3><p>{d}</p><div class="row"><a class="btn sm" href="{play(i)}" target="_blank" rel="noopener">Play</a><span><b class="num" data-live="v{i}">{short(own(i)[1])}</b> visits</span><a class="more" href="/game/{i}/">Numbers</a></div></article>'
+page('/','home','Gogos Games: Drive A KuKirin and more scooter games on Roblox','The home of Drive A KuKirin on Roblox: working codes, a tuning calculator for all 20 vehicles, daily quests, events and live player numbers.',f'''
+<section class="hero dark"><img src="/img/hero.webp" srcset="/img/hero-960.webp 960w,/img/hero.webp 1920w" sizes="100vw" alt="First-person view on a KuKirin G4 at 120 km/h, with a police car sliding across the road" width="1920" height="1080" fetchpriority="high">
+<div class="in"><div><h1>Drive A KuKirin</h1><p>Ride real electric scooters and e-bikes on Roblox. Start on a 25 km/h S1 Max, tune your way up to 177 km/h and keep the front wheel in the air.</p></div>
+<div><div class="facts num"><div><b data-live="p{KUK}">{num(k[0])}</b><span>playing</span></div><div><b data-live="v{KUK}">{short(k[1])}</b><span>visits</span></div><div><b data-live="r{KUK}">{rate}%</b><span>like it</span></div></div><div class="acts"><a class="btn" href="{play(KUK)}" target="_blank" rel="noopener">Play on Roblox</a><a class="btn line" href="{DISCORD}" target="_blank" rel="noopener">Join the Discord</a></div><p class="fresh" style="margin:14px 0 0;font-size:14px">{stamp}</p></div></div></section>
+<section class="in band tight today4"><div><h3>Working codes</h3>{codes(3)}<a class="more" href="/today/">How to use them</a></div>{event()}<div><h3>Daily quests</h3><div class="big num" data-until="midnight">Midnight</div><p style="margin:8px 0 0">until new quests. All five together pay {cash(sum(q[2] for q in GM["daily"]))}.</p><a class="more" href="/today/">Open the checklist</a></div><div><h3>Guess the vehicle</h3><p style="margin:0">One vehicle a day, six tries. Price, speed and weight tell you if you're close.</p><a class="more" href="/arcade/guess/">Play today's round</a></div></section>
+<section class="soft"><div class="in band"><div class="head"><div><h2>The garage</h2><p class="mut">All 20 vehicles with prices, real top speeds and a tuning tool that adds up the parts for you.</p></div><a class="more" href="/garage/">See all 20</a></div><div class="rail" tabindex="0" aria-label="Vehicles">{"".join(card(v) for v in withpic)}</div></div></section>
+<section class="dark" id="buy"><div class="in band buy"><div><h2>What should I buy?</h2><p class="mut" style="margin:14px 0 24px;font-size:18px">Type your cash. You get the fastest vehicle and parts it can pay for.</p><label class="money">$<input id="cash" inputmode="numeric" autocomplete="off" aria-label="Your cash in the game" value="10,000"></label><div class="chips">{"".join(f'<button type="button" data-money="{n}">{cash(n)}</button>' for n in (2500,10000,50000,150000,500000))}</div></div><div id="pick" class="pick" aria-live="polite"></div></div></section>
+<section class="in band"><div class="head"><h2>Our games</h2></div><div class="games">{gm(KUK,"Drive A KuKirin","game-kukirin","Scooters, e-bikes, deliveries, races and police chases.")}{gm(AUS,"Ausom Scooter World","game-ausom","Scooter riding with Ausom and KuKirin models.")}{gm(ABL,"Awesome Bike Life","game-bikelife","E-bikes and dirt bikes.")}</div></section>
+<section class="soft"><div class="in band"><div class="head"><h2>Latest updates</h2><a class="more" href="/news/">All updates</a></div><div class="news" id="news" data-n="3">{news(PAST[:3])}</div></div></section>{join()}''',js=['js/veh.js','js/tune.js','js/pages.js'],nav='/',head='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'Organization','name':'Gogos Games','url':SITE,'logo':SITE+'/img/icon-512.png','sameAs':[DISCORD,GROUP]})+'</script>')
+# ---------- garage ----------
+checked=f'Numbers from game version {VD["version"]}, checked {day(datetime.datetime.fromisoformat(VD["checked"]).replace(tzinfo=datetime.timezone.utc).timestamp())}.'
+page('/garage/','garage','All 20 vehicles in Drive A KuKirin: price, top speed and tuning','Every scooter and e-bike in Drive A KuKirin with price, stock speed, tuned top speed, weight and motors. Sort, compare and tune them.',f'''<div class="in band tight"><div class="head"><div><h1>Garage</h1><p class="mut">Pick a vehicle to see its parts and build it. The dark bar is the stock speed, the light bar is with every speed part and the best cash battery.</p></div><a class="btn" href="/garage/compare/">Compare vehicles</a></div>
+<div class="filters"><span class="seg" role="group" aria-label="Kind">{"".join(f'<button type="button" data-kind="{a}" aria-pressed="{"true" if a=="all" else "false"}">{b}</button>' for a,b in (("all","All"),("scooter","Scooters"),("bike","Bikes")))}</span><span class="right">{units}<label>Sort by <select class="sel" id="sort"><option value="price">Price</option><option value="top">Tuned top speed</option><option value="stock">Stock speed</option><option value="light">Lightest first</option><option value="name">Name</option></select></label></span></div>
+<div class="grid" id="grid">{"".join(card(v) for v in V)}</div><p class="mut small" style="margin:34px 0 0"><span id="count">20 vehicles</span>. {checked}</p></div>''',js=['js/veh.js','js/tune.js','js/pages.js'],nav='/garage/')
+from importlib import util
+PT=re.search(r'const PARTS = \{(.*?)\n\};',open(f'{SRC}/js/tune.js',encoding='utf8').read(),re.S)[1]; PARTS={m[0]:(m[1],m[2]) for m in re.findall(r'(\w+): \["(.*?)", "(.*?)", \[',PT)}
+GROUPS=[('Speed and power',['s1','wt','vesc','hc','dm','rw','fw','s2','s3','hd']),('Brakes, grip and launch',['br','hy','sm','cf'])]; ALLK=['s1','s2','s3','hd']
+def gain(v,k):
+    p=v['up'][k][1]
+    if v.get('off') and k in ALLK: a=sum(v['up'][x][1] for x in ALLK); return round(p*(a-v['off'])/a)
+    return p
+def vehicle(v):
+    kind={'scooter':'Electric scooter','ebike':'Electric bike','pedal':'Pedal bike'}[v['kind']]; S=[('Stock top speed',f'<span data-kmh="{v["stock"]}">{v["stock"]}</span> <span data-unit>km/h</span>')]
+    if v.get('up'): S+=[('With all speed parts',f'<span data-kmh="{v["parts"]}">{v["parts"]}</span> <span data-unit>km/h</span>'),('Plus best cash battery',f'<span data-kmh="{v["best"]}">{v["best"]}</span> <span data-unit>km/h</span>')]
+    else: S+=[('With the 72V kit','<span data-kmh="100">100</span> <span data-unit>km/h</span>')]
+    S+=[('Motors',v['motors'] or 'None'),('Weight',f'{v["kg"]:g} kg')]
+    if v.get('volt') and v.get('ah'): S.append(('Battery',f'{v["volt"]} V, {v["ah"]:g} Ah'))
+    if v.get('hill'): S.append(('Hill',f'{v["hill"]} degrees'))
+    if v.get('pull'): S.append(('Pull off the line',f'{v["pull"]} of 17'))
+    cheap=sorted([x for x in V if x['id']!=v['id'] and x['img']],key=lambda x:abs(x['best']-v['best']))[:4]
+    if v.get('up'):
+        def text(k):
+            t=PARTS[k][1]
+            if k=='rw' and 'dm' not in v['up']: t='After the High-Current Tune.'
+            return t
+        rows=''.join(f'<h3>{h}</h3>'+''.join(f'<label class="part"><input type="checkbox" data-part="{x}"><span>{PARTS[x][0]}<small>{text(x)}</small></span><em>{f"+{gain(v,x)} km/h" if gain(v,x) else ""}</em><b class="num">{cash(v["up"][x][0])}</b></label>' for x in ks if x in v['up']) for h,ks in GROUPS)
+        tune=f'''<section class="in band"><div class="head"><div><h2>Build your {e(v["name"])}</h2><p class="mut">Tick a part and everything it needs comes with it.</p></div>{units}</div><div class="mini num"><b><span id="sp2" data-kmh="{v["stock"]}">{v["stock"]}</span> <span data-unit>km/h</span></b><span><span id="mt">$0</span> in total</span></div><div class="tune"><div id="parts">{rows}<h3>Battery</h3><label class="f" style="max-width:420px;margin-top:10px">Own battery from the workshop<select class="sel" id="bat"><option value="">Use the battery stages</option><option value="cash">Best cash battery, {cash(v["bat"][0])}</option><option value="plasma">Full PLASMA</option><option value="graphene">Full GRAPHENE</option></select></label><p class="mut small" id="batnote" style="margin:10px 0 0;min-height:3em"></p></div>
+<div class="sum" aria-live="polite"><div class="v num"><span id="sp" data-kmh="{v["stock"]}">{v["stock"]}</span><small data-unit>km/h</small></div><p class="mut" style="margin:8px 0 0">+<span id="add">0</span> <span data-unit>km/h</span> over stock</p><dl class="num"><div><dt>Vehicle</dt><dd id="cveh">{"Special" if v["price"] is None else price(v)}</dd></div><div><dt>Parts</dt><dd id="cparts">$0</dd></div><div><dt>Battery</dt><dd id="cbat">$0</dd></div><div><dt>Total</dt><dd id="ctotal">$0</dd></div></dl><div class="acts"><button class="btn sm" type="button" id="share">Copy link</button><button class="btn line sm" type="button" id="all">Add all</button><button class="btn line sm" type="button" id="none">Clear</button></div></div></div><p class="mut small" style="margin:30px 0 0">{checked} Each speed is the sum of the parts, as the game shows it.</p></section>'''
+    else: tune=f'<section class="in band"><h2>The 72V kit</h2><p style="max-width:64ch;margin-top:14px;font-size:18px">The speed parts don\'t fit this one. For $30,000 the 72V Conversion Kit puts a 3,000 W motor and pegs in place of the pedals, and it reaches 100 km/h. With the kit on you can\'t do tailwhips. Spawn the bike again after buying it.</p><p class="mut small">{checked}</p></section>'
+    d=f'{v["name"]} in Drive A KuKirin: {price(v)}, {v["stock"]} km/h stock and up to {v["best"]} km/h tuned. See what every part costs and what it adds.'
+    page(f'/garage/{v["id"]}/','vehicle',f'{v["name"]}: top speed, price and best parts in Drive A KuKirin',d,f'''<section class="vtop"><div class="in"><div class="pic">{pic(v,1)}</div><div><p class="crumb"><a href="/garage/">Garage</a></p><h1>{e(v["name"])}</h1><p class="price">{e(price(v))}</p><dl class="specs num"><div><dt>Kind</dt><dd>{kind}</dd></div>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in S)}</dl><p style="margin:22px 0 0"><a class="more" href="/garage/compare/#{v["id"]}+{cheap[0]["id"]}">Compare with {e(cheap[0]["name"])}</a></p></div></div></section>{tune}<section class="soft"><div class="in band"><h2 style="margin-bottom:26px">Close in top speed</h2><div class="grid">{"".join(card(x) for x in cheap)}</div></div></section>''',js=['js/veh.js','js/tune.js','js/pages.js'],nav='/garage/',head=f'<script>window.ONE_ID={json.dumps(v["id"])}</script>',crumbs=[('Garage','/garage/'),(v['name'],f'/garage/{v["id"]}/')])
+for v in V: vehicle(v)
+page('/garage/compare/','compare','Compare scooters and e-bikes in Drive A KuKirin','Put two or three vehicles from Drive A KuKirin side by side: price, stock and tuned top speed, pull, weight and what all parts cost.',f'<div class="in band tight"><div class="head"><div><h1>Compare</h1><p class="mut">Blue is the better value in each row.</p></div>{units}</div><table class="cmp num" id="cmp"></table><p class="mut small" style="margin-top:24px">{checked}</p></div>',js=['js/veh.js','js/tune.js','js/pages.js'],nav='/garage/',crumbs=[('Garage','/garage/'),('Compare','/garage/compare/')])
+# ---------- today ----------
+tick=lambda i,t,c:f'<label class="tick"><input type="checkbox" data-id="{i}" data-cash="{c}"><span>{t}</span>{f"<b class=num>{cash(c)}</b>" if c else ""}</label>'
+page('/today/','today','Drive A KuKirin codes, daily quests and timers','Working codes for Drive A KuKirin, a checklist for the daily and weekly quests, and countdowns to every reset and the next event.',f'''<div class="in band tight"><div class="head"><div><h1>Today</h1><p class="mut">Codes, quests and timers for Drive A KuKirin. Your ticks stay on this device and clear themselves when new quests arrive.</p></div></div><div class="cols"><div>
+<section><h2>Daily quests</h2><div id="daily">{"".join(tick(*q) for q in GM["daily"])}{"".join(tick(a,b,0) for a,b in GM["extra"])}</div><p class="total"><span class="mut">Still to earn today</span><b class="big num" id="dailysum">{cash(sum(q[2] for q in GM["daily"]))}</b></p></section>
+<section><h2>Weekly quests</h2><div id="weekly">{"".join(tick(*q) for q in GM["weekly"])}</div><p class="total"><span class="mut">Still to earn this week</span><b class="big num" id="weeklysum">{cash(sum(q[2] for q in GM["weekly"]))}</b></p></section></div>
+<div><section><h2>Working codes</h2>{codes(9,1)}<p class="mut" style="margin:12px 0 0">In the game: Settings, then CODES. Each code works once per player.</p></section>
+<section><h2>Timers</h2><div class="times num"><div><span>New daily quests<small>Your own midnight</small></span><b data-until="midnight"></b></div><div data-event{"" if NEXT else " hidden"}><span><span data-ename>{e(NEXT[0]["n"]) if NEXT else ""}</span><small data-edate></small></span><b data-ewhen data-until="{datetime.datetime.fromtimestamp(NEXT[0]["a"],datetime.timezone.utc).isoformat() if NEXT else ""}"></b></div><div><span>New Summit Sprint board<small>Monday, 00:00 UTC</small></span><b data-until="monday"></b></div><div><span>{GM["pass"]["name"]} ends<small>The last level is the Ironside 29</small></span><b data-until="{GM["pass"]["ends"]}" data-over="Ended"></b></div></div></section></div></div></div>{join()}''',js=['js/pages.js'],nav='/today/')
+# ---------- arcade ----------
+arc=[('/arcade/guess/','Guess the vehicle','One vehicle a day, six tries.','agu',pic(next(v for v in V if v['id']=='g2-ultra'),1)),('/arcade/wheelie/','Wheelie balance','Hold, let go, hold. How long can you stay up?','awh','<img src="/img/ride.webp" alt="" style="transform:rotate(-34deg);scale:.92" width="800" height="800">'),('/arcade/faster/','Faster or slower','Two vehicles, one question. One mistake ends the run.','ahi',pic(next(v for v in V if v['id']=='x1'),1))]
+page('/arcade/','arcade','Arcade: free scooter games in your browser','Three quick scooter games you can play in the browser: guess the vehicle of the day, balance a wheelie and faster or slower.',f'<div class="in band tight"><div class="head"><div><h1>Arcade</h1><p class="mut">Quick games for the bus, the break or a server restart. No sign-in.</p></div></div><div class="arc">'+''.join(f'<a href="{h}"><span class="p">{im}</span><span class="t"><h3>{t}</h3><p>{d}</p><p id="{i}"></p></span></a>' for h,t,d,i,im in arc)+'</div></div>',js=['js/veh.js','js/arcade.js'],nav='/arcade/')
+stat=lambda i,t:f'<div><b id="{i}">0</b><span class="mut">{t}</span></div>'
+page('/arcade/guess/','arcade-guess','Guess the vehicle: daily Drive A KuKirin puzzle','A new vehicle from Drive A KuKirin to guess every day. Six tries, with hints on price, speed, motors, battery and weight.',f'''<div class="in band tight"><div class="head"><div><h1>Guess the vehicle</h1><p class="mut">Blue means it matches. Higher or Lower tells you where the answer is.</p></div><b id="gleft"></b></div><div id="gend" hidden><div class="pick" style="background:var(--soft);margin-bottom:26px"><div class="pic" id="gpic"></div><div class="t"><h3 id="gres" style="font-size:26px"></h3><p style="margin:10px 0 18px">Next vehicle in <b class="num" data-until="midnight"></b></p><div class="acts"><button class="btn sm" type="button" id="gshare">Copy result</button><a class="btn line sm" id="glink" href="/garage/">Open in the garage</a></div></div></div></div>
+<div class="scroll"><table class="gs num"><thead><tr><th style="width:21%">Vehicle</th><th>Kind</th><th>Price</th><th>Stock speed</th><th>Motors</th><th>Battery</th><th>Weight</th></tr></thead><tbody id="rows"></tbody></table></div><div class="opts" id="gopts"></div><div class="facts num" style="margin-top:40px;grid-template-columns:repeat(4,auto)">{stat("gplayed","played")}{stat("gwon","found")}{stat("gstreak","days in a row")}{stat("gbest","best run")}</div></div>''',js=['js/veh.js','js/arcade.js'],nav='/arcade/',crumbs=[('Arcade','/arcade/'),('Guess the vehicle','/arcade/guess/')])
+page('/arcade/wheelie/','arcade-wheelie','Wheelie balance: free scooter browser game','Hold to lift the front wheel, let go before you loop out. A quick wheelie game with a new top ten every day.','''<div class="in band tight"><div class="head"><div><h1>Wheelie balance</h1><p class="mut">Hold the screen, the mouse or SPACE for gas. Let go and the front comes down. Keep the blue mark inside the white zone.</p></div></div><div class="cols"><div class="stage" id="stage"><canvas id="wh" aria-label="Wheelie game"></canvas><div class="over" id="wover"><div class="big num" id="wt">Ready?</div><p id="wp">It gets harder the longer you stay up.</p><button class="btn" type="button" id="wgo">Start</button><form id="wform" class="acts" hidden style="justify-content:center"><input class="inp" id="wname" maxlength="3" placeholder="ABC" aria-label="Three letters for the board" autocomplete="off" style="width:96px;text-align:center;font-weight:700;letter-spacing:.12em"><button class="btn white" type="submit">Put me on the board</button></form></div></div><div><h2>Today's top ten</h2><div id="wboard"><p class="mut">Loading the board</p></div><p class="mut small" style="margin-top:14px">The board starts again every day at 00:00 UTC. Three letters only, no real names.</p></div></div></div>''',js=['js/arcade.js'],nav='/arcade/',head='<script>window.RIDE={src:"/img/ride.webp",w:800,h:800,rear:133,front:679,ground:742,r:72}</script>',crumbs=[('Arcade','/arcade/'),('Wheelie balance','/arcade/wheelie/')])
+page('/arcade/faster/','arcade-higher','Faster or slower: how well do you know the scooters?','Two vehicles from Drive A KuKirin, one question. Pick the faster, heavier or more expensive one and keep your run alive.',f'<div class="in band tight"><div class="head"><div><h1 id="hq2">Which one is faster?</h1></div><p class="num" style="font-size:18px">Run <b id="hrun">0</b>, best <b id="hbest">0</b></p></div><div class="vs" id="vs"></div><div class="acts" style="margin-top:24px;align-items:center;min-height:52px"><button class="btn" type="button" id="hagain" hidden>Try again</button><b id="hmsg" role="status"></b></div></div>',js=['js/veh.js','js/arcade.js'],nav='/arcade/',crumbs=[('Arcade','/arcade/'),('Faster or slower','/arcade/faster/')])
+# ---------- charts ----------
+KN={'scooter':'Scooters','moto':'Motorbikes','bike':'Bikes'}; now=lambda x:G.get(str(x['id'])) or x['s']+[None,None]; RK=sorted(GAMES,key=lambda x:-now(x)[0])
+def row(i,x):
+    s=now(x); r=s[3]+s[4]; d=s[6] if len(s)>6 else None; mv='<span class="mut">New</span>' if d is None else f'<span class="{"up" if d>0 else "down" if d<0 else "mut"}">{"+" if d>0 else ""}{d}%</span>'
+    return f'<tr{" class=own" if x["id"] in OWN else ""}><td class="num">{i}</td><td><a class="gcell" href="/game/{x["id"]}/">{f"""<img src="{e(x["ic"])}" alt="" width="46" height="46" loading="lazy">""" if x["ic"] else "<span class=ph></span>"}<span><b>{e(x["n"])}</b><small>{e(x["by"])}</small></span></a></td><td class="r num"><b>{num(s[0])}</b></td><td class="r num hide-s">{mv}</td><td class="r num hide-s">{f"{round(s[3]/r*100)}%" if r>20 else "New"}</td><td class="r num hide-s">{short(s[1])}</td></tr>'
+ranges='<span class="seg" role="group" aria-label="Time">'+''.join(f'<button type="button" data-r="{a}" aria-pressed="{"true" if a=="24h" else "false"}">{b}</button>' for a,b in (('24h','24 hours'),('7d','7 days'),('30d','30 days'),('all','All')))+'</span>'
+page('/charts/','charts','Scooter, bike and motorbike games on Roblox, ranked live',f'The {len(GAMES)} biggest scooter, bike and motorbike games on Roblox ranked by players right now, with ratings, visits and history.',f'''<div class="in band tight"><div class="head"><div><h1>Scooter and bike charts</h1><p class="mut">{len(GAMES)} Roblox games about scooters, bikes and motorbikes, picked by hand and ranked by players right now. <b class="num" id="total">{num(sum(now(x)[0] for x in GAMES))}</b> people are riding in them.</p><p class="fresh" style="margin-top:4px">{stamp}</p></div></div>
+<div class="head" style="margin-bottom:10px"><h3>Players in all of them</h3>{ranges}</div><div class="chart" id="chart" data-id="0" style="min-height:300px"></div>
+<div class="filters" style="margin-top:34px"><span class="seg" role="group" aria-label="Kind"><button type="button" data-k="all" aria-pressed="true">All</button>{"".join(f'<button type="button" data-k="{a}" aria-pressed="false">{b}</button>' for a,b in KN.items())}</span><span class="right"><input class="inp" id="gq" type="search" placeholder="Find a game" aria-label="Find a game" style="max-width:260px"></span></div>
+<table id="board"><thead><tr><th>Place</th><th>Game</th><th class="r">Players</th><th class="r hide-s">24 hours</th><th class="r hide-s">Rating</th><th class="r hide-s">Visits</th></tr></thead><tbody>{"".join(row(i+1,x) for i,x in enumerate(RK))}</tbody></table><p class="mut small" style="margin-top:26px">Is a game missing? Post its link in our <a href="{DISCORD}" target="_blank" rel="noopener">Discord</a>. Numbers come from Roblox. Our own games are marked blue.</p></div>''',js=['js/games.js','js/pages.js'],nav='/charts/')
+for x in GAMES:
+    s=now(x); r=s[3]+s[4]; i=x['id']; mine=i in OWN; url=play(i) if mine else f'https://www.roblox.com/games/{x["pl"]}'
+    page(f'/game/{i}/','game',f'{x["n"]} on Roblox: players, visits and rating',f'{x["n"]} by {x["by"]}: {num(s[0])} players, {short(s[1])} visits. Live numbers and player history.',f'''<div class="in band tight"><p class="crumb"><a href="/charts/">Charts</a></p><div class="head"><div style="display:flex;gap:20px;align-items:center">{f"""<img src="{e(x["ic"])}" alt="" width="84" height="84" style="border-radius:14px">""" if x["ic"] else ""}<div><h1 style="font-size:clamp(28px,4vw,48px)">{e(x["n"])}</h1><p class="mut" style="margin-top:8px">by {e(x["by"])}</p></div></div><a class="btn" href="{url}" target="_blank" rel="noopener">Play on Roblox</a></div>
+<div class="facts num" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:36px"><div><b id="gp">{num(s[0])}</b><span class="mut">playing</span></div><div><b id="gv">{num(s[1])}</b><span class="mut">visits</span></div><div><b id="gr">{f"{round(s[3]/r*100)}%" if r>20 else "New"}</b><span class="mut">like it</span></div><div><b id="gf">{num(s[2])}</b><span class="mut">favourites</span></div></div>
+<div class="head" style="margin-bottom:10px"><h2 style="font-size:24px">Players over time</h2>{ranges}</div><div class="chart" id="chart" data-id="{i}" style="min-height:300px"></div><p class="fresh" style="margin-top:8px">{stamp}</p>
+<div class="cols" style="margin-top:40px"><section class="text"><h2 style="margin-top:0">What the makers say</h2><p style="white-space:pre-line;overflow-wrap:anywhere">{e(x["d"]) or "No description."}</p></section><dl class="specs" style="grid-template-columns:1fr"><div><dt>Kind</dt><dd>{KN[x["k"]]}</dd></div><div><dt>Last update</dt><dd id="gu">{day(s[5]) if s[5] else "Unknown"}</dd></div><div><dt>Players per server</dt><dd>{x["mx"] or "Unknown"}</dd></div></dl></div></div>''',js=['js/pages.js'],nav='/charts/',head=f'<script>window.SEED={json.dumps(SEED[str(i)],separators=(",",":"))}</script>' if mine else '',crumbs=[('Charts','/charts/'),(x['n'],f'/game/{i}/')],index=s[0]>=5 or mine)
+# ---------- news, help, rules, privacy ----------
+page('/news/','news','Drive A KuKirin updates and events','Every update and event of Drive A KuKirin, newest first, straight from Roblox.',f'<div class="in band tight"><div class="head"><div><h1>Updates</h1><p class="mut">Every event of Drive A KuKirin, newest first. Tap one to open it on Roblox.</p></div></div><div class="nextev" data-event{"" if NEXT else " hidden"}><img data-eimg src="{e(NEXT[0].get("img") or "/img/hero-960.webp") if NEXT else "/img/hero-960.webp"}" alt="" width="768" height="432"><div><p class="mut" style="margin:0">Next event</p><h2 data-ename>{e(NEXT[0]["n"]) if NEXT else ""}</h2><div class="big num" data-ewhen data-until="{datetime.datetime.fromtimestamp(NEXT[0]["a"],datetime.timezone.utc).isoformat() if NEXT else ""}" data-over="Live now">Soon</div><p class="mut" data-edate></p><a class="btn" href="https://www.roblox.com/events/{e(NEXT[0]["i"]) if NEXT else ""}" target="_blank" rel="noopener" data-elink>Follow it on Roblox</a></div></div><div class="news" id="news">{news(PAST)}</div></div>{join()}',js=['js/pages.js'],nav='/news/')
+slug=lambda s:re.sub(r'[^a-z0-9]+','-',re.sub(r"['’]",'',s.lower())).strip('-')[:60]; plain=lambda s:html.unescape(re.sub(r'<[^>]+>','',s))
+page('/help/','help','Drive A KuKirin help: controls, tuning, batteries and cash','Answers about Drive A KuKirin: controls for PC, phone and controller, how to earn cash, tuning order, batteries, codes and common problems.',f'''<div class="in band tight"><div class="head"><div><h1>Help</h1><p class="mut">{sum(len(q) for _,_,q in HELP)} answers about Drive A KuKirin. Type a word to find yours.</p></div></div><input class="inp" id="hq" type="search" placeholder="For example: wobble, battery, code" aria-label="Search the answers" style="min-height:56px;font-size:18px;margin-bottom:34px"><div class="side"><nav class="toc" aria-label="Topics">{"".join(f'<a href="#{i}">{t}</a>' for t,i,_ in HELP)}<a href="#controls">Controls</a></nav><div class="qa"><p id="hnone" hidden>No answer has that word. Ask in the <a href="{DISCORD}" target="_blank" rel="noopener">Discord</a>.</p>{"".join(f'<section class="group" id="{i}"><h2>{t}</h2>'+"".join(f'<details id="{slug(q)}"><summary>{q}</summary><div class="a"><p>{a}</p></div></details>' for q,a in Q)+"</section>" for t,i,Q in HELP)}
+<section style="margin-top:44px" id="controls"><h2 style="font-size:27px;margin-bottom:12px">Controls</h2><div class="scroll"><table style="min-width:560px"><thead><tr><th>What</th><th>PC</th><th>Controller</th><th>Phone</th></tr></thead><tbody>{"".join("<tr><td><b>"+c[0]+"</b></td>"+"".join(f"<td>{x}</td>" for x in c[1:])+"</tr>" for c in CONTROLS)}</tbody></table></div></section></div></div></div>''',js=['js/pages.js'],nav='/help/',head='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':plain(a)}} for _,_,Q in HELP for q,a in Q]},ensure_ascii=False).replace('</','<\\/')+'</script>')
+page('/rules/','rules','Discord rules of Gogos Games','The 15 rules of the Gogos Games Discord server in plain words.',f'<div class="in band tight"><div class="head"><div><h1>Discord rules</h1><p class="mut">They count for everyone, staff too. You must be 13 or older.</p></div><a class="btn" href="{DISCORD}" target="_blank" rel="noopener">Join the Discord</a></div><ol class="rules">{"".join(f"<li><div><h3>{e(a)}</h3><p>{e(b)}</p></div></li>" for a,b in RULES)}</ol><p style="margin-top:26px;max-width:74ch"><b>What happens if you break them:</b> warning, timeout, kick, then ban. Scams, threats, sexual content and getting around a ban are an instant ban. The rules of Discord and Roblox count too.</p></div>')
+page('/privacy/','privacy','Privacy: what gogosgames.com saves','What gogosgames.com saves and what it does not, in plain words.',f'''<div class="in band tight text"><h1>Privacy</h1><p style="margin-top:18px;font-size:18px">There are no accounts, ads or visitor trackers on this site.</p><h2>On your device</h2><p>Your quest ticks, used codes, cash amount, km/h or mph choice and game scores are saved in your own browser. They never leave it. Clearing the data of this site in your browser deletes them.</p><h2>On our server</h2><p>If you put a wheelie on the daily board, we save the three letters you type and your time. Boards are deleted after 8 days. To stop spam, a scrambled form of your internet address is kept until the day is over.</p><h2>Other companies</h2><p>The pages come from GitHub, the live numbers through Cloudflare, the font from Google and game pictures from Roblox. Like any website, they see your internet address when your browser loads something from them. If our server can't be reached, your browser asks a public Roblox mirror (roproxy.com) for the numbers.</p><h2>Questions</h2><p>Open a ticket in our <a href="{DISCORD}" target="_blank" rel="noopener">Discord</a>.</p></div>''')
+page('/404.html','lost','Page not found','This page does not exist.',f'<div class="in band"><h1>This page took a wrong turn</h1><p style="font-size:18px;margin:18px 0 26px;max-width:56ch">It doesn\'t exist, or it moved when we rebuilt the site.</p><div class="acts"><a class="btn" href="/">Go home</a><button class="btn line" type="button" data-find>Search the site</button></div></div>',index=False)
+for a,b in (('/vehicle-games/','/charts/'),('/lookup/','/charts/')): os.makedirs(OUT+a,exist_ok=True); open(OUT+a+'index.html','w').write(f'<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{SITE}{b}"><meta http-equiv="refresh" content="0;url={b}"><a href="{b}">This page moved</a>')
+# ---------- files ----------
+search=[[v['name'],f'/garage/{v["id"]}/','Vehicle',{'scooter':'scooter','ebike':'electric bike e-bike','pedal':'pedal bike'}[v['kind']],2] for v in V]+[[t,h,'Page',x,3] for t,h,x in [('Garage','/garage/','vehicles scooters bikes prices speed'),('Compare vehicles','/garage/compare/','versus vs'),('Codes, quests and timers','/today/','code daily weekly reset checklist'),('What should I buy?','/#buy','budget cash best'),('Guess the vehicle','/arcade/guess/','puzzle daily game'),('Wheelie balance','/arcade/wheelie/','game'),('Faster or slower','/arcade/faster/','game quiz'),('Scooter and bike charts','/charts/','players ranking games'),('Updates and events','/news/','event patch'),('Controls','/help/#controls','keys buttons controller phone'),('Discord rules','/rules/','ban'),('Privacy','/privacy/','')]]+[[q,f'/help/#{slug(q)}','Help',plain(a),1] for _,_,Q in HELP for q,a in Q]+[[x['n'],f'/game/{x["id"]}/','Roblox game',x['by'],0] for x in GAMES]
+def put(p,t): f=f'{OUT}/{p}'; os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf8',newline='\n').write(t)
+for d in ('css','js','img'): shutil.copytree(f'{SRC}/{d}',f'{OUT}/{d}',dirs_exist_ok=True)
+for p,t in EXTRA.items(): put(p,t)
+put('data/last.json',json.dumps(last_out,ensure_ascii=False,separators=(',',':'))); put('data/search.json',json.dumps(search,ensure_ascii=False,separators=(',',':'))); put('data/tracked.json',json.dumps([x['id'] for x in GAMES]))
+put('favicon.svg',f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" rx="190" fill="#0b0c0f"/>{LOGO}</svg>')
+put('site.webmanifest',json.dumps({'name':'Gogos Games','short_name':'Gogos Games','start_url':'/today/','scope':'/','display':'standalone','background_color':'#0b0c0f','theme_color':'#0b0c0f','icons':[{'src':'/img/icon-192.png','sizes':'192x192','type':'image/png'},{'src':'/img/icon-512.png','sizes':'512x512','type':'image/png'},{'src':'/img/icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]}))
+put('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n'); put('CNAME','gogosgames.com\n'); put('.nojekyll','')
+put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{NOW:%Y-%m-%d}</lastmod></url>' for u in URLS)+'</urlset>')
+put('sw.js','''const C="gg-1";self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",(e)=>e.waitUntil(caches.keys().then((k)=>Promise.all(k.filter((x)=>x!==C).map((x)=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener("fetch",(e)=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;const keep=(r)=>{if(r.ok&&r.type==="basic"){const c=r.clone();e.waitUntil(caches.open(C).then((k)=>k.put(e.request,c)))}return r};
+if(u.searchParams.has("v"))e.respondWith(caches.match(e.request).then((r)=>r||fetch(e.request).then(keep)));else e.respondWith(fetch(e.request).then(keep).catch(()=>caches.match(e.request).then((r)=>r||Response.error())))});''')
+for f in os.listdir(f'{SRC}/root') if os.path.isdir(f'{SRC}/root') else []: shutil.copy(f'{SRC}/root/{f}',OUT)
+print('pages',len(URLS),'files',sum(len(f) for _,_,f in os.walk(OUT)))
