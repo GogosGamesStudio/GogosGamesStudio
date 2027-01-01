@@ -14,18 +14,27 @@ for v in V:
 # ---------- numbers ----------
 def get(u,t=15):
     r=urllib.request.Request(u,headers={'User-Agent':'gogosgames-site/2','Accept':'application/json'}); return json.load(urllib.request.urlopen(r,timeout=t))
+def discord(last):
+    try: d=get('https://discord.com/api/v10/invites/aMeHCyU3GR?with_counts=true'); last['dc']=[d['approximate_member_count'],d['approximate_presence_count']]
+    except Exception as x: print('discord:',x)
 def fresh():
     last=J('last') if os.path.exists(f'{SRC}/data/last.json') else {'at':0,'g':{}}
     if API.startswith('https:'):
         try:
             d=get(API+'/v1/live')
-            if d['g'].get(str(KUK)): print('numbers from our server'); return d
+            if d['g'].get(str(KUK)):
+                print('numbers from our server')
+                if not d.get('dc'): discord(last); d['dc']=last.get('dc') or [0,0]
+                return d
         except Exception as x: print('own server:',x)
     try:
         ids=list(dict.fromkeys(list(OWN)+[x['id'] for x in GAMES])); g=dict(last['g']); n=0
         for k in range(0,len(ids),50):
             q=','.join(map(str,ids[k:k+50])); a=get('https://games.roblox.com/v1/games?universeIds='+q)['data']; b={x['id']:x for x in get('https://games.roblox.com/v1/games/votes?universeIds='+q)['data']}
-            for x in a: w=b.get(x['id'],{}); o=g.get(str(x['id']),[0]*8); g[str(x['id'])]=[x['playing'] or 0,x['visits'] or 0,x['favoritedCount'] or 0,w.get('upVotes',0),w.get('downVotes',0),int(datetime.datetime.fromisoformat(re.sub(r'\.\d+','',x['updated']).replace('Z','+00:00')).timestamp()),o[6] if len(o)>6 else None,None]; n+=1
+            for i in set(ids[k:k+50])-{x['id'] for x in a}: g.pop(str(i),None)   # Roblox hides it from visitors
+            for x in a:
+                if not x['id']: continue
+                w=b.get(x['id'],{}); o=g.get(str(x['id']),[0]*8); g[str(x['id'])]=[x['playing'] or 0,x['visits'] or 0,x['favoritedCount'] or 0,w.get('upVotes',0),w.get('downVotes',0),int(datetime.datetime.fromisoformat(re.sub(r'\.\d+','',x['updated']).replace('Z','+00:00')).timestamp()),o[6] if len(o)>6 else None,None]; n+=1
         last.update(g=g,at=int(NOW.timestamp())); print('numbers straight from Roblox:',n)
     except Exception as x: print('Roblox:',x)
     try:
@@ -38,13 +47,14 @@ def fresh():
         for x in ev: x['img']=m.get(x.pop('t'))
         last['ev']=ev; print('events:',len(ev))
     except Exception as x: print('events:',x)
-    try: d=get('https://discord.com/api/v10/invites/aMeHCyU3GR?with_counts=true'); last['dc']=[d['approximate_member_count'],d['approximate_presence_count']]
-    except Exception as x: print('discord:',x)
+    discord(last)
     try: last['grp']=get('https://groups.roblox.com/v1/groups/131765466')['memberCount']
     except Exception as x: print('group:',x)
     return last
 E2=re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]')
-L=fresh(); G=L['g']
+L=fresh(); G=L['g']; ALL=[x['id'] for x in GAMES]
+if sum(str(x['id']) in G for x in GAMES)>=len(GAMES)*.8: GAMES=[x for x in GAMES if str(x['id']) in G]   # a game that Roblox hides has no numbers, so no place in the charts
+print('games in the charts:',len(GAMES),'of',len(ALL))
 for x in L.get('ev',[]): x['n']=E2.sub('',x['n']).strip()
 last_out={k:L[k] for k in ('at','g','ev','dc','grp') if k in L}
 if '--save' in sys.argv: json.dump(last_out,open(f'{SRC}/data/last.json','w',encoding='utf8'),ensure_ascii=False)
@@ -194,7 +204,7 @@ search=[[v['name'],f'/garage/{v["id"]}/','Vehicle',{'scooter':'scooter','ebike':
 def put(p,t): f=f'{OUT}/{p}'; os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf8',newline='\n').write(t)
 for d in ('css','js','img'): shutil.copytree(f'{SRC}/{d}',f'{OUT}/{d}',dirs_exist_ok=True)
 for p,t in EXTRA.items(): put(p,t)
-put('data/last.json',json.dumps(last_out,ensure_ascii=False,separators=(',',':'))); put('data/search.json',json.dumps(search,ensure_ascii=False,separators=(',',':'))); put('data/tracked.json',json.dumps([x['id'] for x in GAMES]))
+put('data/last.json',json.dumps(last_out,ensure_ascii=False,separators=(',',':'))); put('data/search.json',json.dumps(search,ensure_ascii=False,separators=(',',':'))); put('data/tracked.json',json.dumps(ALL))
 put('favicon.svg',f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" rx="190" fill="#0b0c0f"/>{LOGO}</svg>')
 put('site.webmanifest',json.dumps({'name':'Gogos Games','short_name':'Gogos Games','start_url':'/today/','scope':'/','display':'standalone','background_color':'#0b0c0f','theme_color':'#0b0c0f','icons':[{'src':'/img/icon-192.png','sizes':'192x192','type':'image/png'},{'src':'/img/icon-512.png','sizes':'512x512','type':'image/png'},{'src':'/img/icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]}))
 put('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n'); put('CNAME','gogosgames.com\n'); put('.nojekyll','')
